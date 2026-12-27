@@ -1,5 +1,7 @@
 """Crash-safe snapshots and append-only progress for a single training process."""
 
+import csv
+import io
 import json
 import os
 import random
@@ -67,6 +69,64 @@ def restore_rng(state, device):
         torch.cuda.set_rng_state(state["cuda"], device)
 
 
+def epoch_table(folder, stages=None):
+    """Refresh the flat per-epoch view even when a stage has not finished yet."""
+    if stages is None:
+        stages = {}
+        for name in ("field", "static", "controller", "dynamic"):
+            file = folder / "checkpoints" / name / "history.json"
+            if file.is_file():
+                stages[name] = json.loads(file.read_text())
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(
+        [
+            "stage",
+            "epoch",
+            "train_loss",
+            "train_n",
+            "val_n",
+            "val_acc1_pct",
+            "val_acc5_pct",
+            "val_ndcg5_pct",
+            "val_mrr",
+            "val_mean_rank",
+            "lr",
+            "best_so_far",
+            "selected",
+            "seconds",
+            "peak_mib",
+            "saved_at",
+        ]
+    )
+    for stage, history in stages.items():
+        if not history:
+            continue
+        name = "controller" if stage == "dynamic" and "static" in stages else stage
+        best = history[-1].get("best_epoch")
+        for r in history:
+            v = r.get("validation") or {}
+            writer.writerow(
+                [
+                    name,
+                    r["epoch"],
+                    r["loss"],
+                    r.get("n"),
+                    v.get("n"),
+                    *[round(100 * v[k], 8) if k in v else "" for k in ("acc1", "acc5", "ndcg5")],
+                    v.get("mrr"),
+                    v.get("mean_rank"),
+                    " / ".join(map(str, r.get("lr", []))),
+                    r.get("best_epoch"),
+                    int(r["epoch"] == best) if best else "",
+                    r.get("seconds"),
+                    r.get("peak_mib"),
+                    r.get("saved_at"),
+                ]
+            )
+    write(folder / "epochs.csv", buf.getvalue())
+
+
 class Stage:
     """Publish an epoch only after both its model and optimizer are durable."""
 
@@ -74,6 +134,10 @@ class Stage:
         self.run, self.city, self.name = run, city, name
         self.model, self.opt, self.device, self.total = model, opt, device, total
         self.root = run / city / "checkpoints" / name
+        layout = run / "layout.json"
+        self.compact = (
+            layout.is_file() and json.loads(layout.read_text())["checkpoints"] == "best_last"
+        )
         self.records = []
         self.best = None
         self.last = self.root / "last.pt"
@@ -86,6 +150,7 @@ class Stage:
             self.model.load_state_dict(self.read(len(self.records))["state"])
             self.opt.load_state_dict(ck["optimizer"])
             dump(self.root / "history.json", self.records)
+            epoch_table(run / city)
             restore_rng(ck["rng"], device)
             log(run, f"  Resumed {city}/{name} at epoch {len(self.records)}")
 
@@ -103,6 +168,7 @@ class Stage:
             raise ValueError("Nonfinite validation metrics")
         score = (sum(metrics), metrics[0]) if metrics else None
         improved = score is not None and (self.best is None or score > self.best[0])
+        previous = self.best
         if improved:
             self.best = (score, e)
         checkpoint = self.root / f"{e:03}.pt"
@@ -138,6 +204,15 @@ class Stage:
             ),
         )
         dump(self.root / "history.json", self.records)
+        epoch_table(self.run / self.city)
+        if self.compact:
+            # First publish optimizer, RNG state and the new weight. Retain the selected epoch.
+            obsolete = {e - 1}
+            if previous:
+                obsolete.add(previous[1])
+            for i in obsolete:
+                if 0 < i < e and (not self.best or i != self.best[1]):
+                    (self.root / f"{i:03}.pt").unlink(missing_ok=True)
         scores = (
             "    ·        ·        ·  "
             if not metrics

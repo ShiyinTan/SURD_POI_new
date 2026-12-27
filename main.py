@@ -1,4 +1,4 @@
-"""Public entry point for the eight-city experiment."""
+"""Public entry point for the fifteen-city experiment."""
 
 import os
 

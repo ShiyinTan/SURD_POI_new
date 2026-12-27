@@ -50,7 +50,7 @@
     <text x="373" y="152">Neural score + 16 weighted statistics</text>
     <text x="373" y="231" class="title">Neural field</text>
     <text x="759" y="230" class="k" text-anchor="end">SHARED</text>
-    <text x="373" y="262">Eight training splits · chronological batches</text>
+    <text x="373" y="262">Fifteen training splits · chronological batches</text>
     <text x="373" y="287">Background mass + learned correction</text>
   </g>
   <g>

@@ -1,0 +1,4 @@
+# Only list overrides here. Other values inherit configs/base.yaml.
+city: sao-paulo
+# Optional local overrides: model, epochs, lr, stat_lr, lambda_surd, surd_route,
+# batch_size, eval_batch_size, controller_epochs, controller_lr.

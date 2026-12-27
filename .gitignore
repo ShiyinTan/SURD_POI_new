@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.venv*/
+runs/
+replay_data/*.parquet
+*.pt
+*.npz
+results/

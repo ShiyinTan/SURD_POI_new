@@ -423,6 +423,83 @@
       "epochs": 3,
       "stat_lr": 0.025,
       "surd_route": "sample"
+    },
+    "istanbul": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-Istanbul",
+      "city": "istanbul",
+      "utc_offset_hours": 3,
+      "timezone_name": "Europe/Istanbul",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
+    },
+    "jakarta": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-Jakarta",
+      "city": "jakarta",
+      "utc_offset_hours": 7,
+      "timezone_name": "Asia/Jakarta",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
+    },
+    "kuwait-city": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-Kuwait-City",
+      "city": "kuwait-city",
+      "utc_offset_hours": 3,
+      "timezone_name": "Asia/Kuwait",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
+    },
+    "moscow": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-Moscow",
+      "city": "moscow",
+      "utc_offset_hours": 3,
+      "timezone_name": "Europe/Moscow",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
+    },
+    "new-york": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-New-York",
+      "city": "new-york",
+      "utc_offset_hours": -5,
+      "timezone_name": "America/New_York",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
+    },
+    "petaling-jaya": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-Petaling-Jaya",
+      "city": "petaling-jaya",
+      "utc_offset_hours": 8,
+      "timezone_name": "Asia/Kuala_Lumpur",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
+    },
+    "sao-paulo": {
+      "dataset_id": "CRUISEResearchGroup/Massive-STEPS-Sao-Paulo",
+      "city": "sao-paulo",
+      "utc_offset_hours": -3,
+      "timezone_name": "America/Sao_Paulo",
+      "lambda_surd": 0.1,
+      "lr": 0.002,
+      "epochs": 8,
+      "stat_lr": 0.025,
+      "surd_route": "both"
     }
   }
 }

@@ -16,7 +16,10 @@ from .io import atomic, dump
 def snapshot(out):
     files = [
         ROOT / "main.py",
-        ROOT / "configs/paper.yaml",
+        ROOT / "audit_surd15.py",
+        ROOT / "reeval_field15.py",
+        ROOT / "ablate_field.py",
+        *sorted((ROOT / "configs").rglob("*.yaml")),
         ROOT / "requirements-ppt17.txt",
         ROOT / "setup.sh",
     ]
@@ -25,7 +28,7 @@ def snapshot(out):
         sorted(
             path
             for path in package.rglob("*")
-            if path.suffix in (".py", ".cpp", ".json", ".txt", ".html") and path.is_file()
+            if path.suffix in (".py", ".cpp", ".json", ".txt", ".csv", ".html") and path.is_file()
         )
     )
     manifest = {}

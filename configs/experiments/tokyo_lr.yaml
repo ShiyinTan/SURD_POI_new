@@ -1,0 +1,7 @@
+# Example. Run with python main.py train --config configs/experiments/tokyo_lr.yaml
+run:
+  name: tokyo-lr
+  cities: [tokyo]
+cities:
+  tokyo:
+    lr: 0.0005

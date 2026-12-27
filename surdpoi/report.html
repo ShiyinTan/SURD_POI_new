@@ -92,10 +92,12 @@
         margin: 29px 0 14px;
       }
       .hero {
+        flex-wrap: wrap;
         margin: 35px 0 25px;
       }
       nav {
         display: flex;
+        flex-wrap: wrap;
         gap: 4px;
         padding: 4px;
         border: 1px solid var(--line);
@@ -472,7 +474,9 @@
         </div>
         <nav aria-label="Scoring method">
           <button data-method="validation" aria-pressed="true">PPT-17 + Field</button
-          ><button data-method="ppt17" aria-pressed="false">Backbone</button>
+          ><button data-method="ppt17" aria-pressed="false">PPT-17</button>
+          <button data-method="field_fixed_beta" aria-pressed="false">Field · Fixed β</button>
+          <button data-method="field_val_beta" aria-pressed="false">Field · Tuned β</button>
         </nav>
       </section>
       <div id="stats" aria-live="polite"></div>
@@ -532,15 +536,15 @@
                 <th>Acc@1</th>
                 <th>Acc@5</th>
                 <th>NDCG@5</th>
-                <th>CPU agreement</th>
+                <th>Field15 reference</th>
               </tr>
             </thead>
             <tbody id="selection"></tbody>
           </table>
         </div>
         <p class="note">
-          Paired epochs show Static followed by Controller. A single epoch denotes Dynamic. CPU agreement
-          checks both Top-5 arrays, selected epochs and coefficients.
+          Paired epochs show Static followed by Controller. A single epoch denotes Dynamic. Reference scores are rounded to 0.001 percentage point.
+          Fixed β uses the full model’s validation choice. Tuned β is selected separately.
         </p>
       </details>
       <footer>
@@ -583,11 +587,11 @@
         " test queries across " +
         d.rows.length +
         (d.rows.length === 1 ? " city" : " cities") +
-        " · Validation-selected model";
+        (d.field_cities.length ? " · Field trained on " + d.field_cities.length + " cities" : "");
       function render() {
         const metric = el("metric").value;
         el("heading").textContent =
-          "City results · " + (method === "validation" ? "PPT-17 + Field" : "PPT-17 backbone");
+          "City results · " + d.methods[method];
         el("comparison").textContent = labels[keys.indexOf(metric)] + " change";
         el("stats").innerHTML = keys
           .map((key, i) => {
@@ -633,8 +637,15 @@
           );
         }
         el("cities").innerHTML = d.rows.map(line).join("");
-        el("macro").innerHTML = line(macro);
+        const groups = d.groups.all15 ? ["old8", "new7"].map((key) => {
+          const g = d.groups[key];
+          return line({city: key === "old8" ? "Original 8" : "New 7", n: g.n, results: g.macro});
+        }).join("") : "";
+        el("macro").innerHTML = groups + line(macro);
       }
+      document.querySelectorAll("button").forEach((b) => {
+        b.hidden = !d.methods[b.dataset.method];
+      });
       document.querySelectorAll("button").forEach(
         (b) =>
           (b.onclick = () => {
@@ -693,7 +704,7 @@
         .map((r) => {
           const diff = Object.keys(r.reference)
             .filter((k) => !r.reference[k])
-            .map((k) => ({ validation: "PPT-17 + Field", ppt17: "PPT-17" })[k] || k);
+            .map((k) => d.methods[k] || k);
           const tr =
             "<tr><td>" +
             title(r.city) +
@@ -708,13 +719,14 @@
             '<td class="' +
             (diff.length ? "down" : "up") +
             '">' +
-            (diff.length ? "Differs in " + diff.join(", ") : "Identical") +
+            (diff.length ? "Differs in " + diff.join(", ") : "Matches at 3 decimals") +
             "</td></tr>"
           );
         })
         .join("");
       el("match").textContent =
-        d.identical + " / " + d.total + " Top-5 arrays match the published CPU checkpoint";
+        d.total ? d.identical + " / " + d.total + " Top-5 arrays match the original eight-city CPU run"
+                : "No original eight-city CPU results in this selection";
       if (d.identical !== d.total) el("match").className = "down";
     </script>
   </body>

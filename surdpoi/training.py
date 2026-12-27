@@ -26,10 +26,55 @@ def set_seed(seed):
     torch.manual_seed(seed)
 
 
-def train_shared(spec, args):
+def reuse_field(source, spec, out):
+    """Explicit reuse for tuning local models. Never pick a Field by test scores."""
+    from .config import REFERENCE, recipe_digest
+    from .evaluation import field_digest
+    from .io import epoch_table
+    from .report import read
+
+    meta = read(source / "run.json")
+    old = meta["recipe"]
+    if (
+        meta.get("mode") != "train"
+        or meta.get("status") != "complete"
+        or set(old["cities"]) != set(spec["cities"])
+        or old["seed"] != spec["seed"]
+        or old["field_epochs"] != spec["field_epochs"]
+        or meta.get("recipe_sha256", recipe_digest(old)) != recipe_digest(old)
+    ):
+        raise ValueError("Incompatible source Field. Check cohort, seed, epochs and completion.")
+    n = sum(REFERENCE["cities"][c]["train_count"] for c in spec["cities"])
+    epochs = spec["field_epochs"]
+    rel = Path("shared/checkpoints/field")
+    records = read(source / rel / "history.json")
+    filename = f"{epochs:03}.pt"
+    final = load(source / rel / filename)
+    state = load(source / "field.pt")
+    identity = field_digest(state)
+    if (
+        [(r["epoch"], r["n"]) for r in records] != [(e, n) for e in range(1, epochs + 1)]
+        or final["epoch"] != epochs
+        or field_digest(final["state"]) != identity
+        or meta.get("field_id", identity) != identity
+        or ((out / "field.pt").exists() and field_digest(load(out / "field.pt")) != identity)
+    ):
+        raise ValueError("Source Field history or weights disagree")
+    dump(out / rel / "history.json", records)
+    save(out / rel / filename, final)
+    save(out / "field.pt", state)
+    epoch_table(out / "shared", {"field": records})
+    log(out, f"  Reused shared Field from {source}")
+    return state
+
+
+def train_shared(spec, args, *, use_surd=True):
     """Only Train files enter this shared estimator. Discard each temporary shard after fitting."""
-    if (args.out / "field.pt").is_file():
-        return load(args.out / "field.pt")
+    checkpoint = args.out / ("field.pt" if use_surd else "field_no_surd.pt")
+    if not use_surd and (args.out / "shared").exists():
+        raise ValueError("Train the Field control in a fresh directory")
+    if checkpoint.is_file():
+        return load(checkpoint)
     cities = sorted(spec["cities"])
     batches = {}
     torch.set_num_threads(3)
@@ -37,7 +82,7 @@ def train_shared(spec, args):
         for city in cities:
             path = build_city(city, args.raw, args.out / "cache", through=0)
             blocks = batches[city] = []
-            for j, (_, *values) in enumerate(fields(path, 0)):
+            for j, (_, *values) in enumerate(fields(path, 0, use_surd=use_surd)):
                 p = Path(tmp) / f"{city}_{j}.pt"
                 torch.save(compress(*values), p)
                 blocks.append(torch.load(p, weights_only=True, mmap=True, map_location="cpu"))
@@ -45,7 +90,7 @@ def train_shared(spec, args):
         state = fit_field(
             cities, batches, args.out, spec["field_epochs"], args.device, spec["seed"]
         )
-    save(args.out / "field.pt", state)
+    save(checkpoint, state)
     return state
 
 
@@ -161,7 +206,8 @@ def fit_stage(city, cfg, profile, train, val, out, static=None):
         v = predict(model, val, val.rows, cfg["eval_batch_size"])
         history.record(e, loss, perf_counter() - t, len(train.rows), v, profile)
     best = history.read(history.best[1])
-    save(out / (kind + ".pt"), best)
+    if not history.compact:
+        save(out / (kind + ".pt"), best)
     return best, history.records
 
 
