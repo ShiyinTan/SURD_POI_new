@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 346" width="1180" height="346" role="img" aria-labelledby="title description">
+  <title id="title">SURD-POI scoring architecture</title>
+  <desc id="description">A city-specific PPT-17 model and a shared neural field score the full training vocabulary using chronological histories. Validation selects the mixture before test ranking.</desc>
+  <defs>
+    <marker id="head" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1 1L7 4L1 7Z" fill="#597484"/>
+    </marker>
+    <style>
+      text{font:16px system-ui,sans-serif;fill:#4c6272}
+      .title{font-weight:650;font-size:21px;fill:#122b3b}
+      .k{font:600 13px monospace;letter-spacing:1.6px;fill:#456776}
+      .teal{fill:#006c5c}
+      .arrow{fill:none;stroke:#597484;stroke-width:2;marker-end:url(#head)}
+      .w{fill:#fff}
+    </style>
+  </defs>
+  <rect width="1180" height="346" rx="20" fill="#f4f7f7"/>
+  <text x="31" y="39" class="k">01   HISTORY</text>
+  <text x="352" y="39" class="k">02   FULL-VOCABULARY SCORING</text>
+  <text x="850" y="39" class="k">03   VALIDATION &amp; TEST</text>
+  <g fill="#fff" stroke="#cfdcdf">
+    <rect x="30" y="62" width="254" height="250" rx="14"/>
+    <rect x="350" y="62" width="432" height="115" rx="14" fill="#e0f1eb" stroke="#beded3"/>
+    <rect x="350" y="197" width="432" height="115" rx="14"/>
+  </g>
+  <rect x="848" y="62" width="302" height="250" rx="14" fill="#152939"/>
+  <g class="arrow">
+    <path d="M284 187H315V120H342"/>
+    <path d="M315 187V254H342"/>
+    <path d="M782 120H814V187H840"/>
+    <path d="M782 254H814V187H840"/>
+  </g>
+  <g>
+    <text x="52" y="100" class="title">Observed check-ins</text>
+    <g stroke="#006c5c" stroke-width="2.5" fill="#fff">
+      <path d="M62 161L114 130L165 150L214 122" fill="none"/>
+      <circle cx="62" cy="161" r="6"/><circle cx="114" cy="130" r="6"/>
+      <circle cx="165" cy="150" r="6"/><circle cx="214" cy="122" r="6" fill="#006c5c"/>
+    </g>
+    <path d="M236 112V173" stroke="#9bb2b2" stroke-dasharray="4,4" stroke-width="2"/>
+    <text x="52" y="202">POI, category, time</text>
+    <text x="52" y="225">and location</text>
+    <path d="M52 246H260" stroke="#d3dddf"/>
+    <text x="52" y="278" class="teal">Strictly before target</text>
+  </g>
+  <g>
+    <text x="373" y="96" class="title teal">PPT-17</text>
+    <text x="759" y="95" class="k teal" text-anchor="end">PER CITY</text>
+    <text x="373" y="127">Four streams · 11 interactions · SURD routing</text>
+    <text x="373" y="152">Neural score + 16 weighted statistics</text>
+    <text x="373" y="231" class="title">Neural field</text>
+    <text x="759" y="230" class="k" text-anchor="end">SHARED</text>
+    <text x="373" y="262">Eight training splits · chronological batches</text>
+    <text x="373" y="287">Background mass + learned correction</text>
+  </g>
+  <g>
+    <text x="873" y="102" class="title w">Combine scores</text>
+    <text x="873" y="137" style="fill:#c8dbe4">Select epochs and weights</text>
+    <text x="873" y="160" style="fill:#c8dbe4">on the validation split.</text>
+    <path d="M873 186H1125" stroke="#476170"/>
+    <text x="873" y="224" class="title w">Rank all eligible POIs</text>
+    <text x="873" y="258" style="fill:#93e7cf">Acc@1 · Acc@5 · NDCG@5</text>
+    <text x="873" y="282" style="fill:#c8dbe4">Equal weight per city</text>
+  </g>
+</svg>

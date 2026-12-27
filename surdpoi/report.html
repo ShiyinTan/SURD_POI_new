@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>SURD-POI · Experiment report</title>
+    <style>
+      :root {
+        --ink: #152939;
+        --green: #006c5c;
+        --pale: #e2f3ee;
+        --line: #dce3e4;
+        --muted: #576a78;
+        --orange: #a3461a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f6f5;
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1150px;
+        margin: auto;
+        padding: 34px 38px 52px;
+      }
+      header,
+      section,
+      .flex,
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid #bac7ca;
+        padding-bottom: 17px;
+      }
+      header strong {
+        font-size: 17px;
+        letter-spacing: 0.035em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      small,
+      .sub,
+      footer,
+      p {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0;
+      }
+      code,
+      .label,
+      th {
+        font:
+          600 11px/1.5 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.095em;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-weight: 650;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(31px, 4.1vw, 46px);
+        line-height: 1.12;
+        margin-bottom: 9px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+      section {
+        margin: 29px 0 14px;
+      }
+      .hero {
+        margin: 35px 0 25px;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: white;
+      }
+      button,
+      select {
+        cursor: pointer;
+        font: 600 13px system-ui;
+        background: white;
+        color: var(--muted);
+        border: 0;
+        border-radius: 6px;
+        padding: 9px 15px;
+      }
+      button:hover {
+        background: #f3f6f6;
+      }
+      button[aria-pressed="true"] {
+        color: white;
+        background: var(--ink);
+      }
+      #stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        color: white;
+        background: var(--ink);
+        border-radius: 13px;
+        padding: 26px 0;
+      }
+      .stat {
+        padding: 0 30px;
+        border-left: 1px solid #435360;
+      }
+      .stat:first-child {
+        border: 0;
+      }
+      .stat .label {
+        color: #cfdae1;
+        font-size: 12px;
+      }
+      .stat b {
+        display: block;
+        font-size: clamp(30px, 3.9vw, 43px);
+        font-weight: 550;
+        letter-spacing: -0.04em;
+        line-height: 1.4;
+      }
+      .stat b span {
+        font-size: 0.55em;
+        margin-left: 3px;
+        color: #c2d2d9;
+      }
+      .stat p {
+        color: #c2d2d9;
+      }
+      .stat i {
+        font-style: normal;
+        color: #7de2c3;
+        font-weight: 600;
+        margin-right: 5px;
+      }
+      .stat i.down {
+        color: #ffc6a9;
+      }
+      .paper {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-spacing: 0;
+        width: 100%;
+        white-space: nowrap;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 11px 19px;
+        border-bottom: 1px solid #e8edec;
+      }
+      th {
+        color: var(--muted);
+        background: #fafbfb;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      td:first-child {
+        font-weight: 580;
+      }
+      td:nth-child(2) {
+        color: var(--muted);
+      }
+      tbody tr:hover {
+        background: #f7faf9;
+      }
+      tfoot td {
+        font-weight: 650;
+        background: #e9f3f0;
+        border: 0;
+        padding-block: 14px;
+      }
+      .up {
+        color: var(--green);
+      }
+      .down {
+        color: var(--orange);
+      }
+      .diff {
+        display: inline-grid;
+        grid-template-columns: 122px 76px;
+        align-items: center;
+        gap: 8px;
+        font-weight: 620;
+      }
+      .track {
+        background: #ecf0ef;
+        height: 6px;
+        border-radius: 3px;
+        display: block;
+        position: relative;
+      }
+      .track:after {
+        content: "";
+        position: absolute;
+        background: #9cacae;
+        width: 1px;
+        height: 14px;
+        left: 50%;
+        top: -4px;
+      }
+      .bar {
+        position: absolute;
+        top: 0;
+        height: 6px;
+        background: currentColor;
+        border-radius: 2px;
+      }
+      .note {
+        padding: 14px 19px;
+        border-top: 1px solid var(--line);
+      }
+      #curves {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px;
+      }
+      .trace {
+        padding: 16px 17px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      .trace p {
+        font-size: 12px;
+      }
+      .trace svg {
+        margin: 10px 0 4px;
+        width: 100%;
+      }
+      .trace .flex {
+        gap: 4px;
+      }
+      .trace + .trace {
+        border-top: 1px solid var(--line);
+      }
+      details {
+        margin: 17px 0;
+      }
+      summary {
+        cursor: pointer;
+        padding: 14px 18px;
+        font-weight: 600;
+      }
+      details .scroll {
+        border-top: 1px solid var(--line);
+      }
+      footer {
+        margin-top: 26px;
+      }
+      #match {
+        font-weight: 600;
+        color: var(--green);
+      }
+      #match.down {
+        color: var(--orange);
+      }
+      select {
+        border: 1px solid var(--line);
+        color: var(--ink);
+      }
+      @media (max-width: 800px) {
+        main {
+          padding: 22px 16px;
+        }
+        td,
+        th {
+          padding: 10px 12px;
+        }
+        .stat {
+          padding: 0 16px;
+        }
+        .diff {
+          grid-template-columns: 76px 72px;
+        }
+      }
+      @media (max-width: 580px) {
+        body {
+          font-size: 14px;
+        }
+        .hero {
+          margin: 24px 0 16px;
+        }
+        #stats {
+          padding: 17px 0;
+        }
+        .stat {
+          padding: 0 9px;
+        }
+        .stat b {
+          font-size: clamp(19px, 5.4vw, 27px);
+        }
+        .stat b span {
+          margin: 0;
+        }
+        .stat .label {
+          font-size: 10px;
+        }
+        .stat p {
+          font-size: 11px;
+        }
+        .stat i {
+          display: block;
+        }
+        .vs {
+          display: none;
+        }
+        section {
+          margin-top: 22px;
+        }
+        header code {
+          font-size: 10px;
+        }
+        td:first-child,
+        th:first-child {
+          position: sticky;
+          left: 0;
+          background: #fff;
+          z-index: 2;
+        }
+        tfoot td:first-child {
+          background: #e9f3f0;
+        }
+        .trace {
+          padding: 11px;
+        }
+        #curves {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .diff {
+          display: block;
+        }
+        .track {
+          display: none;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          padding: 0;
+        }
+        nav,
+        select {
+          display: none;
+        }
+        #stats,
+        .paper {
+          break-inside: avoid;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+        .scroll {
+          overflow: visible;
+        }
+        table {
+          font-size: 11px;
+        }
+        td,
+        th {
+          padding: 6px;
+        }
+        .track {
+          display: none;
+        }
+        .diff {
+          display: inline;
+        }
+      }
+      @media (max-width: 580px) {
+        #scores {
+          table-layout: fixed;
+          width: 100%;
+          font-size: clamp(10px, 3vw, 14px);
+        }
+        #scores td,
+        #scores th {
+          padding: 11px 3px;
+        }
+        #scores td:first-child,
+        #scores th:first-child {
+          width: 25%;
+          padding-left: 8px;
+        }
+        #scores td:nth-child(2),
+        #scores th:nth-child(2) {
+          display: none;
+        }
+        #scores td:last-child,
+        #scores th:last-child {
+          width: 21%;
+          padding-right: 7px;
+        }
+        #scores th {
+          font-size: clamp(9px, 2.6vw, 12px);
+          letter-spacing: 0;
+        }
+        #comparison {
+          font-size: 0 !important;
+        }
+        #comparison:after {
+          content: "Δ rel.";
+          font-size: 11px;
+        }
+        #scores td:first-child:after {
+          content: attr(data-n);
+          display: block;
+          color: var(--muted);
+          font-weight: 400;
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true">
+            <rect width="34" height="34" rx="8" fill="#006c5c" />
+            <path d="M8 23L16 10L26 19L8 23Z" stroke="#a9e2d4" stroke-width="1.7" fill="none" />
+            <g fill="white">
+              <circle cx="8" cy="23" r="3" />
+              <circle cx="16" cy="10" r="3" />
+              <circle cx="26" cy="19" r="3" />
+            </g></svg
+          >SURD-POI</strong
+        ><code id="meta"></code>
+      </header>
+      <section class="hero">
+        <div>
+          <h1>Next-POI prediction</h1>
+          <p id="context"></p>
+        </div>
+        <nav aria-label="Scoring method">
+          <button data-method="validation" aria-pressed="true">PPT-17 + Field</button
+          ><button data-method="ppt17" aria-pressed="false">Backbone</button>
+        </nav>
+      </section>
+      <div id="stats" aria-live="polite"></div>
+      <section>
+        <div>
+          <h2 id="heading">City results</h2>
+          <p>Test scores (%) · Each city has equal weight in the macro average.</p>
+        </div>
+        <label class="sub"
+          >Compare with STHGCN &nbsp;
+          <select id="metric">
+            <option value="acc1">Acc@1</option>
+            <option value="acc5">Acc@5</option>
+            <option value="ndcg5">NDCG@5</option>
+          </select></label
+        >
+      </section>
+      <div class="paper">
+        <div class="scroll">
+          <table id="scores" aria-label="Test results">
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>Queries</th>
+                <th>Acc@1</th>
+                <th>Acc@5</th>
+                <th>NDCG@5</th>
+                <th id="comparison">Relative change</th>
+              </tr>
+            </thead>
+            <tbody id="cities"></tbody>
+            <tfoot id="macro"></tfoot>
+          </table>
+        </div>
+        <p class="note">
+          Changes are relative to the recorded STHGCN scores. The baseline was not retrained. The macro
+          change compares the two macro averages.
+        </p>
+      </div>
+      <section id="training">
+        <div>
+          <h2>Training loss</h2>
+          <p>Each line uses its own scale. Values show the first and last epoch.</p>
+        </div>
+        <code id="epochs"></code>
+      </section>
+      <div id="curves"></div>
+      <details class="paper">
+        <summary>Validation choices and STHGCN scores</summary>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>City</th>
+                <th>Epochs</th>
+                <th>α / β / γ</th>
+                <th>Acc@1</th>
+                <th>Acc@5</th>
+                <th>NDCG@5</th>
+                <th>CPU agreement</th>
+              </tr>
+            </thead>
+            <tbody id="selection"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          Paired epochs show Static followed by Controller. A single epoch denotes Dynamic. CPU agreement
+          checks both Top-5 arrays, selected epochs and coefficients.
+        </p>
+      </details>
+      <footer>
+        <span id="match"></span
+        ><span
+          >Massive-STEPS &nbsp; / &nbsp; Full POI dictionary &nbsp; / &nbsp; Train-isolated history</span
+        >
+      </footer>
+      <noscript
+        >Enable JavaScript to view the interactive report or open results.md for a static
+        table.</noscript
+      >
+    </main>
+    <script id="data" type="application/json">
+      __DATA__
+    </script>
+    <script>
+      const el = (id) => document.getElementById(id),
+        d = JSON.parse(el("data").textContent);
+      const keys = ["acc1", "acc5", "ndcg5"],
+        labels = ["Acc@1", "Acc@5", "NDCG@5"];
+      const title = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+      const count = (x) => x.toLocaleString("en-US"),
+        fmt = (x) => (100 * x).toFixed(3);
+      const pct = (x) => (x >= 0 ? "+" : "") + x.toFixed(2) + "%",
+        tone = (x) => (x < 0 ? "down" : "up");
+      let method = "validation";
+      const delta = (results, key) => 100 * (results[method][key] / results.sthgcn[key] - 1);
+      const macro = { city: "macro", n: d.n, results: d.macro };
+      el("meta").textContent = [
+        d.mode,
+        d.device,
+        d.seed == null ? "" : "seed " + d.seed,
+        d.started?.slice(0, 10),
+      ]
+        .filter(Boolean)
+        .join("   /   ");
+      el("context").textContent =
+        count(d.n) +
+        " test queries across " +
+        d.rows.length +
+        (d.rows.length === 1 ? " city" : " cities") +
+        " · Validation-selected model";
+      function render() {
+        const metric = el("metric").value;
+        el("heading").textContent =
+          "City results · " + (method === "validation" ? "PPT-17 + Field" : "PPT-17 backbone");
+        el("comparison").textContent = labels[keys.indexOf(metric)] + " change";
+        el("stats").innerHTML = keys
+          .map((key, i) => {
+            const change = delta(d.macro, key);
+            return (
+              '<div class="stat"><div class="label">Macro ' +
+              labels[i] +
+              "</div><b>" +
+              fmt(d.macro[method][key]) +
+              '<span>%</span></b><p><i class="' +
+              tone(change) +
+              '">' +
+              pct(change) +
+              '</i><span class="vs">vs. </span>STHGCN</p></div>'
+            );
+          })
+          .join("");
+        const bound = Math.max(1, ...d.rows.map((r) => Math.abs(delta(r.results, metric))));
+        function line(row) {
+          const x = delta(row.results, metric),
+            width = (Math.abs(x) * 50) / bound;
+          const bar =
+            '<span class="track"><span class="bar" style="width:' +
+            width +
+            "%;left:" +
+            (x < 0 ? 50 - width : 50) +
+            '%"></span></span>';
+          return (
+            '<tr><td data-n="' +
+            count(row.n) +
+            ' queries">' +
+            title(row.city) +
+            "</td><td>" +
+            count(row.n) +
+            "</td>" +
+            keys.map((k) => "<td>" + fmt(row.results[method][k]) + "</td>").join("") +
+            '<td><span class="diff ' +
+            tone(x) +
+            '">' +
+            bar +
+            pct(x) +
+            "</span></td></tr>"
+          );
+        }
+        el("cities").innerHTML = d.rows.map(line).join("");
+        el("macro").innerHTML = line(macro);
+      }
+      document.querySelectorAll("button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            method = b.dataset.method;
+            document.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+            render();
+          }),
+      );
+      el("metric").onchange = render;
+      render();
+
+      function trace(city, stage, values) {
+        const low = Math.min(...values),
+          high = Math.max(...values);
+        const points = values.map((v, i) => [
+          values.length === 1 ? 95 : 4 + (182 * i) / (values.length - 1),
+          high === low ? 26 : 47 - (42 * (v - low)) / (high - low),
+        ]);
+        const [x, y] = points.at(-1);
+        return (
+          '<div class="paper trace"><div class="flex"><h3>' +
+          title(city) +
+          "</h3><small>" +
+          title(stage) +
+          "</small></div>" +
+          '<svg viewBox="0 0 190 54" aria-hidden="true"><path fill="#e2f3ee" d="M4,53 L' +
+          points.join(" ") +
+          ' L186,53Z"/>' +
+          '<polyline fill="none" stroke="#006c5c" stroke-width="2.3" points="' +
+          points.join(" ") +
+          '"/>' +
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="3.3" fill="#006c5c"/></svg>' +
+          '<p class="flex"><span>' +
+          values[0].toFixed(3) +
+          " → " +
+          values.at(-1).toFixed(3) +
+          "</span><span>" +
+          values.length +
+          " ep</span></p></div>"
+        );
+      }
+      const stages = new Map();
+      for (const record of d.history) {
+        const key = record.city + "/" + record.stage;
+        if (!stages.has(key)) stages.set(key, []);
+        stages.get(key).push(record.loss);
+      }
+      if (!stages.size) el("training").remove();
+      el("curves").innerHTML = Array.from(stages, ([name, v]) => trace(...name.split("/"), v)).join("");
+      if (stages.size) el("epochs").textContent = d.history.length + " recorded epochs";
+      el("selection").innerHTML = d.rows
+        .map((r) => {
+          const diff = Object.keys(r.reference)
+            .filter((k) => !r.reference[k])
+            .map((k) => ({ validation: "PPT-17 + Field", ppt17: "PPT-17" })[k] || k);
+          const tr =
+            "<tr><td>" +
+            title(r.city) +
+            "</td><td>" +
+            Object.values(r.epochs).map(Number).join(" + ") +
+            "</td><td>" +
+            r.params.map(Number).join(" / ") +
+            "</td>";
+          return (
+            tr +
+            keys.map((k) => "<td>" + fmt(r.results.sthgcn[k]) + "</td>").join("") +
+            '<td class="' +
+            (diff.length ? "down" : "up") +
+            '">' +
+            (diff.length ? "Differs in " + diff.join(", ") : "Identical") +
+            "</td></tr>"
+          );
+        })
+        .join("");
+      el("match").textContent =
+        d.identical + " / " + d.total + " Top-5 arrays match the published CPU checkpoint";
+      if (d.identical !== d.total) el("match").className = "down";
+    </script>
+  </body>
+</html>
