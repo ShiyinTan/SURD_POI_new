@@ -1,5 +1,5 @@
 Massive-STEPS, CRUISEResearchGroup, Hugging Face dataset cards: Apache-2.0 (see LICENSE-Apache-2.0.txt).
-The Git checkout includes Beijing. The standalone archive can also bundle the other pinned cities. Beijing changes for replay: selected seven columns only, removed schema metadata, renamed files, recompressed with zstd. No row changes. Other cities are fetched directly from their original dataset at the pinned revisions.
+The repository bundles eight cities. The downloader verifies and fetches missing splits at these revisions. Beijing retains the seven input columns and original rows, with metadata removed and zstd compression.
 bandung  https://huggingface.co/datasets/CRUISEResearchGroup/Massive-STEPS-Bandung/tree/4cc5860d5a7008d9c49e3cdfc26d9e85278382a9/tabular
 beijing  https://huggingface.co/datasets/CRUISEResearchGroup/Massive-STEPS-Beijing/tree/8007a700bcd0cde0b555f5bb268df1bf1df572df/tabular
 istanbul  https://huggingface.co/datasets/CRUISEResearchGroup/Massive-STEPS-Istanbul/tree/3f6dcb0064c2f60b56cf1fccb8f60934c1d9f089/tabular

@@ -8,7 +8,7 @@ import pytest
 import torch
 from torch.nn import functional as F
 
-from surdpoi.config import REFERENCE, ROOT, recipe, settings
+from surdpoi.config import LEGACY, REFERENCE, ROOT, recipe, settings
 from surdpoi.data.dataset import stage
 from surdpoi.data.download import fetch_missing
 from surdpoi.data.events import snapshot_ids
@@ -30,10 +30,10 @@ def test_default_recipe(tmp_path):
             c["epochs"] + (c["controller_epochs"] if c["model"] == "ppt17_warm" else 0)
             for c in configs
         )
-        == 56
+        == 112
     )
     assert len(spec["alpha_grid"]) * len(spec["beta_grid"]) == 21
-    assert sum(c["test"]["validation"]["n"] for c in REFERENCE["cities"].values()) == 17201
+    assert sum(c["n"] for c in REFERENCE["cities"].values()) == 171568
     spec["cities"]["tokyo"]["lrr"] = 0.2
     with pytest.raises(ValueError):
         recipe(spec)
@@ -137,14 +137,17 @@ def test_epoch_restart_restores_adam_and_rng(tmp_path):
 
 def test_report_recomputes_and_rejects_corruption(tmp_path):
     folder = tmp_path / "beijing"
-    ref = json.loads(json.dumps(REFERENCE["cities"]["beijing"]))
+    ref = json.loads(json.dumps(LEGACY["cities"]["beijing"]))
     top = np.tile(np.arange(5), (75, 1))
     y = np.arange(75)
     m = metrics(y, top)
     for k in ("ppt17", "validation"):
         ref["test"][k].update(**m, top5_sha256=top_digest(top))
     dump(folder / "report.json", ref)
-    dump(folder / "validation.json", dict(winner="v", grid={"v": ref["test"]["validation"]}))
+    dump(
+        folder / "validation.json",
+        dict(winner="v", grid={"v": dict(ref["test"]["validation"], n=40)}),
+    )
     np.savez(folder / "predictions.npz", y=y, ppt17=top, validation=top)
     assert "0/2 identical" in render(tmp_path)
     assert "test_tuned" not in (tmp_path / "report/metrics.csv").read_text()

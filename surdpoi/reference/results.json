@@ -1,417 +1,597 @@
 {
   "config_sha256": "7d61858573aa26504e744f5b0dfda3b7a29ae551634c53e590843cd03063e346",
-  "weights_sha256": "3255cdba686e18d9d19d24deb34d924f31ab31d0bce6a4621040c27e620fbd2a",
+  "source": "field15-eval-20261228-0038 (reported GPU scores, rounded to 0.001 percentage point)",
+  "metrics": [
+    "acc1",
+    "acc5",
+    "ndcg5"
+  ],
+  "sthgcn_source": "Massive-STEPS v4 Tables 10 and 11, https://arxiv.org/pdf/2505.11239v4#page=14",
+  "units": "sthgcn in fractions, reported_pct in percent",
   "cities": {
     "bandung": {
-      "city": "bandung",
+      "group": "old8",
       "train_count": 38732,
       "dictionary": 17549,
+      "val_n": 4797,
+      "n": 9627,
       "val_key": "e9596edbeadb4f17389134212ec2a611b8c084065039ebde5cdfde67c4323942",
       "test_key": "344acee28f5e947958ebc70e5c5923ad1f7bba389da1cbb81134a5eaacd022a4",
-      "epochs": {
-        "static": 1,
-        "dynamic": 2
-      },
+      "q": "fc62aed031814afc97d2c31dc64a6618ba5a48e6b1ab259ad484b473f8ca012b",
+      "y": "dec54d01c12621dd15d81b5014ea90f0e2b9bfc7d35739ef77ab5942b058299b",
+      "output_ids": "8cd18414d17d50b8f82d67acd8a17c4cae4364d02af6eef964fb1612a314805a",
       "sthgcn": [
         0.219,
         0.375,
         0.302
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 9627,
-          "hits1": 1596,
-          "hits5": 3253,
-          "acc1": 0.1657837332502337,
-          "acc5": 0.3379038121948686,
-          "ndcg5": 0.2560599931129578,
-          "top5_sha256": "8afa867f043423bdb206dbb07987da956bd421634cd12b1f25199848299fa5a6",
-          "beats": [
-            false,
-            false,
-            false
-          ]
-        },
-        "validation": {
-          "params": [
-            0.2,
-            1.0,
-            0.0
-          ],
-          "n": 9627,
-          "hits1": 2230,
-          "hits5": 3937,
-          "acc1": 0.2316401786641737,
-          "acc5": 0.4089539835878259,
-          "ndcg5": 0.3262891780300056,
-          "top5_sha256": "cace4283732df8d64d4315150eeec12dd8a7b2fe0a0291e8cfcd62257e8e6fe9",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          19.154,
+          34.736,
+          27.395
+        ],
+        "field_fixed_beta": [
+          22.946,
+          40.792,
+          32.45
+        ],
+        "field_val_beta": [
+          23.278,
+          40.459,
+          32.452
+        ],
+        "validation": [
+          23.891,
+          40.958,
+          33.031
+        ]
       }
     },
     "tokyo": {
-      "city": "tokyo",
+      "group": "old8",
       "train_count": 3836,
       "dictionary": 1887,
+      "val_n": 438,
+      "n": 907,
       "val_key": "f924bdf498be1d63e3adb62ab395d6994ec157d0cd89eb50332b499ce4d1bf43",
       "test_key": "9ff88ecf70bfe1151e950a6aab6a23183ffface836c36fbd37f664ecbd11aadb",
-      "epochs": {
-        "dynamic": 2
-      },
+      "q": "05207739f573454e7721d70cf8b1fbec76fd408dae9460a57db345034df1f80e",
+      "y": "972facf8474df67ef15eb3627466bd4fb5058fc8f86059a11bc759f2774520ed",
+      "output_ids": "47b921b388b2fd11b98aa82243a2385ad709da4df83e6f385827ea67fbdf9f86",
       "sthgcn": [
         0.25,
         0.432,
         0.35
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 907,
-          "hits1": 229,
-          "hits5": 419,
-          "acc1": 0.25248070562293273,
-          "acc5": 0.4619625137816979,
-          "ndcg5": 0.3631512213275089,
-          "top5_sha256": "8e3f877b0d5d2fc6066d41786701d914ea565a4974a6d2e3634212e0e5b79a6e",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        },
-        "validation": {
-          "params": [
-            1.0,
-            1.2,
-            0.0
-          ],
-          "n": 907,
-          "hits1": 245,
-          "hits5": 438,
-          "acc1": 0.2701212789415656,
-          "acc5": 0.4829106945975744,
-          "ndcg5": 0.382239239811327,
-          "top5_sha256": "0bf6068e2558bbf8a2fe7e1d60d6621a4b416ab693dd4e70a2243abfafbd034a",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          25.248,
+          46.196,
+          36.315
+        ],
+        "field_fixed_beta": [
+          23.374,
+          45.314,
+          34.98
+        ],
+        "field_val_beta": [
+          24.256,
+          45.755,
+          35.539
+        ],
+        "validation": [
+          26.571,
+          47.189,
+          37.48
+        ]
       }
     },
     "beijing": {
-      "city": "beijing",
+      "group": "old8",
       "train_count": 400,
       "dictionary": 373,
+      "val_n": 40,
+      "n": 75,
       "val_key": "2a540033e22a840027c2b73d20e7df5da3dcaba468d1a23bc0f2db7b0d4dbca9",
       "test_key": "1814752e4d3741217695cf47e458b7c5d170129826de57f0d3a8a341a14256c0",
-      "epochs": {
-        "static": 6,
-        "dynamic": 1
-      },
+      "q": "9c07b13663ebd940c5eb4cf43ed18b5dd5aa02552f3e560d6caf1f5514516ace",
+      "y": "516c17d5083de75ec7ec2771814caf53e3d1c05ea5aa73f0a63f2873a692b6da",
+      "output_ids": "8afa8a6a3d34a5690fb89beb39a8ffbff8d6dfc8e4d3c18639e81543e825dbae",
       "sthgcn": [
         0.453,
         0.64,
         0.552
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 75,
-          "hits1": 36,
-          "hits5": 50,
-          "acc1": 0.48,
-          "acc5": 0.6666666666666666,
-          "ndcg5": 0.572433111458277,
-          "top5_sha256": "986cabfa4112aea8d09ae4ba9a7cc53e63c509a6ff4cf19d7f93e08cf2aa67a7",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        },
-        "validation": {
-          "params": [
-            0.1,
-            0.8,
-            0.0
-          ],
-          "n": 75,
-          "hits1": 35,
-          "hits5": 50,
-          "acc1": 0.4666666666666667,
-          "acc5": 0.6666666666666666,
-          "ndcg5": 0.5722751633605948,
-          "top5_sha256": "34add605550b2b9699b095fe942966fb037401c6f5e20c59084c4e347b2dbee0",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          48,
+          66.667,
+          57.243
+        ],
+        "field_fixed_beta": [
+          45.333,
+          65.333,
+          55.593
+        ],
+        "field_val_beta": [
+          45.333,
+          66.667,
+          56.109
+        ],
+        "validation": [
+          45.333,
+          68,
+          56.683
+        ]
       }
     },
     "shanghai": {
-      "city": "shanghai",
+      "group": "old8",
       "train_count": 2544,
       "dictionary": 2262,
+      "val_n": 241,
+      "n": 493,
       "val_key": "1e33b6bb461a449ba98aee1422b76ea88a15c1141bf6b6e0a2631ece00e2d1c7",
       "test_key": "9dad66edd6c4a3881bfa3814cb7225e4b95910dac6e0156dd428d098565f65e0",
-      "epochs": {
-        "static": 1,
-        "dynamic": 1
-      },
+      "q": "01f693b50b9719ca7e8415bb1bd2b1137c48e71f7d2c468719b9ae791ec64195",
+      "y": "57316c7177e40eba6f6005ce7a8522c499f59ea24da052168e972f694732dded",
+      "output_ids": "035e3d898603bc36c768a9448db929ec4975de3751e64d0b3aa20eb00d2d3d2d",
       "sthgcn": [
         0.193,
         0.329,
         0.264
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 493,
-          "hits1": 81,
-          "hits5": 162,
-          "acc1": 0.1643002028397566,
-          "acc5": 0.3286004056795132,
-          "ndcg5": 0.2539729069418667,
-          "top5_sha256": "6b00a5338a5ff8e31c7f06254a4c07e5b9fd81fa8f747332c3bd2bdd6b1ad22f",
-          "beats": [
-            false,
-            false,
-            false
-          ]
-        },
-        "validation": {
-          "params": [
-            2.0,
-            1.0,
-            0.0
-          ],
-          "n": 493,
-          "hits1": 96,
-          "hits5": 175,
-          "acc1": 0.1947261663286004,
-          "acc5": 0.35496957403651114,
-          "ndcg5": 0.2822131055805006,
-          "top5_sha256": "4dbce582b356c252e39093e3df22bc35daa1adac3cd06d60dd4d71816a9e9980",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          16.43,
+          32.86,
+          25.397
+        ],
+        "field_fixed_beta": [
+          18.256,
+          37.323,
+          28.576
+        ],
+        "field_val_beta": [
+          18.256,
+          37.323,
+          28.576
+        ],
+        "validation": [
+          19.27,
+          34.686,
+          27.815
+        ]
       }
     },
     "palembang": {
-      "city": "palembang",
+      "group": "old8",
       "train_count": 3289,
       "dictionary": 2599,
+      "val_n": 371,
+      "n": 729,
       "val_key": "eba85569a4d6a9adda27acb50ec43c049a445f7e7e598657f931c8ab5e8f90b0",
       "test_key": "4ae406db63e93d704e33aff44dd8332409382a1225169ca987eec85af61e38d8",
-      "epochs": {
-        "dynamic": 2
-      },
+      "q": "809ec072633bb8f740130974568e44a08514cbbb918f1e6d939a772afff9c3c9",
+      "y": "373a673472933540adafd4c17622fdf92a2b910c7650b9d34a0869d926d3e444",
+      "output_ids": "9ee32800f286a06b937add4a374ad091f34cbc353a4084aebd11ade28945d749",
       "sthgcn": [
         0.246,
         0.427,
         0.341
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 729,
-          "hits1": 168,
-          "hits5": 279,
-          "acc1": 0.23045267489711935,
-          "acc5": 0.38271604938271603,
-          "ndcg5": 0.30994715986357246,
-          "top5_sha256": "dd0ed4704443c89ee88726712ce430e798ef278166e965564fbd1af5af555ab3",
-          "beats": [
-            false,
-            false,
-            false
-          ]
-        },
-        "validation": {
-          "params": [
-            0.35,
-            1.0,
-            0.0
-          ],
-          "n": 729,
-          "hits1": 190,
-          "hits5": 307,
-          "acc1": 0.2606310013717421,
-          "acc5": 0.42112482853223593,
-          "ndcg5": 0.34580437915210954,
-          "top5_sha256": "d6fc8839841e09506d92fb9c1f4c2562b8c4b81eb02a7a8c4ae7f78afb7ab45d",
-          "beats": [
-            true,
-            false,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          23.045,
+          38.272,
+          31.001
+        ],
+        "field_fixed_beta": [
+          21.811,
+          39.918,
+          31.408
+        ],
+        "field_val_beta": [
+          21.948,
+          41.289,
+          32.072
+        ],
+        "validation": [
+          23.868,
+          41.701,
+          33.253
+        ]
       }
     },
     "melbourne": {
-      "city": "melbourne",
+      "group": "old8",
       "train_count": 5504,
       "dictionary": 4207,
+      "val_n": 556,
+      "n": 1151,
       "val_key": "a017eb5683a2017eede40124232858b1ec89871f5580e5808ec4af3cc99723de",
       "test_key": "688344503f92728cbb7bc0dba036889b05a961c182725f1a9f25b8eec66c24b9",
-      "epochs": {
-        "dynamic": 2
-      },
+      "q": "01531bcb36612b3488178b197de39e88b1d9daa40739507272f4cece6681eef8",
+      "y": "6d4959d183d1facc5fd92c4d2233af1bddf7c7fddb3b85f1bf7112c529a8a31d",
+      "output_ids": "e10b23b32be262f686bc0f5f1be588b5c32a48a660430bcf7cda4312601faee5",
       "sthgcn": [
         0.168,
         0.318,
         0.247
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 1151,
-          "hits1": 206,
-          "hits5": 384,
-          "acc1": 0.1789748045178106,
-          "acc5": 0.3336229365768897,
-          "ndcg5": 0.260090301074586,
-          "top5_sha256": "81293d21621f60c3f9b44b9da33a51c4c8c4ab44180ea0f0760f1467bb61b35c",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        },
-        "validation": {
-          "params": [
-            0.5,
-            1.0,
-            0.0
-          ],
-          "n": 1151,
-          "hits1": 231,
-          "hits5": 418,
-          "acc1": 0.20069504778453517,
-          "acc5": 0.3631624674196351,
-          "ndcg5": 0.2857968075912001,
-          "top5_sha256": "e1e28494bc3dca21f6e16dd1c64169cefbe3ef98418d5139dc39ed17c224ac95",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          17.897,
+          33.362,
+          26.009
+        ],
+        "field_fixed_beta": [
+          18.245,
+          34.839,
+          26.988
+        ],
+        "field_val_beta": [
+          18.245,
+          34.839,
+          26.988
+        ],
+        "validation": [
+          20.07,
+          36.229,
+          28.441
+        ]
       }
     },
     "sydney": {
-      "city": "sydney",
+      "group": "old8",
       "train_count": 7103,
       "dictionary": 5224,
+      "val_n": 782,
+      "n": 1552,
       "val_key": "43cfd9d59b41ca9d1c424d65559c9c818d24942cc0b63fed0e109d3a04a82c4a",
       "test_key": "2c4d12c83d9fc14be270cef6b1829226248c08ab332d3efa891b728b1d489b0a",
-      "epochs": {
-        "dynamic": 2
-      },
+      "q": "ab86fbde59f5393051d6df5e07951a4f7ff7711d1b2140c46f18a1f8947d31af",
+      "y": "e1868d26b0320483077c6739caac134df696491bcc05a353ea82cec300058a74",
+      "output_ids": "f1ca28541c942bf5576ee319dae6d34ea52833e2c6e6c6b492cdd019f1aa76a6",
       "sthgcn": [
         0.227,
         0.378,
         0.307
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 1552,
-          "hits1": 325,
-          "hits5": 588,
-          "acc1": 0.20940721649484537,
-          "acc5": 0.3788659793814433,
-          "ndcg5": 0.2984741443965219,
-          "top5_sha256": "0b72a6c5ca34ad516979ee6c9372c3c3e356c9297ba5ba16d9bf8778665bda49",
-          "beats": [
-            false,
-            true,
-            false
-          ]
-        },
-        "validation": {
-          "params": [
-            0.5,
-            1.2,
-            0.0
-          ],
-          "n": 1552,
-          "hits1": 378,
-          "hits5": 628,
-          "acc1": 0.24355670103092783,
-          "acc5": 0.40463917525773196,
-          "ndcg5": 0.32749211960042757,
-          "top5_sha256": "32095b69b1ff64400f0748a14bae643a29cc1385536f458f91fcc9cde4f0d07a",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          20.941,
+          37.951,
+          29.877
+        ],
+        "field_fixed_beta": [
+          22.745,
+          40.593,
+          32.154
+        ],
+        "field_val_beta": [
+          22.745,
+          40.593,
+          32.154
+        ],
+        "validation": [
+          24.356,
+          41.044,
+          33.151
+        ]
       }
     },
     "tangerang": {
-      "city": "tangerang",
+      "group": "old8",
       "train_count": 11188,
       "dictionary": 6447,
+      "val_n": 1291,
+      "n": 2667,
       "val_key": "bcb066a43d284c36542aa87edd46c45805ef0a57018eb8cedc8cf7947cf80a10",
       "test_key": "30d3378e123cc91bdc173b21d46acf6c4a7404a89cbc50383c83a5d049d85450",
-      "epochs": {
-        "static": 2,
-        "dynamic": 1
-      },
+      "q": "47f3468ae15c62e159f98a6344e95417a0766962b47963c356a88458cc94b785",
+      "y": "0f4ad59549391af91c8c0b226761bfbcedc9a43ae12f11cb540455fe3985fad3",
+      "output_ids": "98b7abc9fea7673ec59439d8482f9817163584c90aa71f72b5fe4d58fd35963a",
       "sthgcn": [
         0.293,
         0.492,
         0.4
       ],
-      "test": {
-        "ppt17": {
-          "params": null,
-          "n": 2667,
-          "hits1": 748,
-          "hits5": 1271,
-          "acc1": 0.28046494188226473,
-          "acc5": 0.47656542932133483,
-          "ndcg5": 0.3862151619264029,
-          "top5_sha256": "e0b7b8efbad50503296506046ef1fe4bf63dd2b86446d5f701aa61c1f6562a87",
-          "beats": [
-            false,
-            false,
-            false
-          ]
-        },
-        "validation": {
-          "params": [
-            0.2,
-            1.2,
-            0.0
-          ],
-          "n": 2667,
-          "hits1": 879,
-          "hits5": 1425,
-          "acc1": 0.3295838020247469,
-          "acc5": 0.5343082114735658,
-          "ndcg5": 0.43929500967171564,
-          "top5_sha256": "ad150419333cc7c68d9a3c7d64ae49f6b3bf144a334848f7f0f4ebf76feab01f",
-          "beats": [
-            true,
-            true,
-            true
-          ]
-        }
+      "reported_pct": {
+        "ppt17": [
+          28.009,
+          47.694,
+          38.628
+        ],
+        "field_fixed_beta": [
+          32.096,
+          53.356,
+          43.527
+        ],
+        "field_val_beta": [
+          32.096,
+          53.356,
+          43.527
+        ],
+        "validation": [
+          33.033,
+          53.168,
+          43.932
+        ]
+      }
+    },
+    "istanbul": {
+      "group": "new7",
+      "train_count": 151487,
+      "dictionary": 29082,
+      "val_n": 20107,
+      "n": 40522,
+      "val_key": "b6f24f8b666aa984bc9f1a956c6873e8ae83164c40eb1013e0bb5e0ea3503e7f",
+      "test_key": "219c2dc9a9e0f7513c9053a2a3be40f974ae996946f548479059cf911f87f7ca",
+      "q": "f1c0cff59854e97266cca1e5bb1cfc2d065482a4844db43013ea9a61991769d3",
+      "y": "94a853bc270230b0852ae11f72d097d83db74f316d66b7c050deb0a97ba5966e",
+      "output_ids": "bafa879e3271e7003ffbc0411504c3c4e26c11f5ed86a52e22dfe6b809380bbf",
+      "sthgcn": [
+        0.241,
+        0.385,
+        0.318
+      ],
+      "reported_pct": {
+        "ppt17": [
+          13.124,
+          28.533,
+          21.149
+        ],
+        "field_fixed_beta": [
+          20.7,
+          38.929,
+          30.353
+        ],
+        "field_val_beta": [
+          20.7,
+          38.929,
+          30.353
+        ],
+        "validation": [
+          20.818,
+          39.396,
+          30.63
+        ]
+      }
+    },
+    "jakarta": {
+      "group": "new7",
+      "train_count": 96176,
+      "dictionary": 47111,
+      "val_n": 11750,
+      "n": 23661,
+      "val_key": "7856a3b4af7af7904e173ff125a9afa48191d2d3df6eeb46e6fa9e4ff1f8de98",
+      "test_key": "89031a2fc61441e7f4f1bf5c5e77514f062ccf340537109c8bc358891b720c59",
+      "q": "47c40df9d9e3aabd7c7bf9eb66743c68410f760223fe6baf561d0d55ab572371",
+      "y": "727afe9247d72087e171f8cf54dc88691358396b10d8f938f2cf3191461501c3",
+      "output_ids": "ac7898930330d5a2f40771e746cbaf8b2a50296a0bf987436075d54400f05815",
+      "sthgcn": [
+        0.197,
+        0.334,
+        0.27
+      ],
+      "reported_pct": {
+        "ppt17": [
+          16.348,
+          32.991,
+          25.121
+        ],
+        "field_fixed_beta": [
+          21.778,
+          38.43,
+          30.64
+        ],
+        "field_val_beta": [
+          22.353,
+          38.849,
+          31.131
+        ],
+        "validation": [
+          22.26,
+          39.098,
+          31.205
+        ]
+      }
+    },
+    "kuwait-city": {
+      "group": "new7",
+      "train_count": 64160,
+      "dictionary": 9173,
+      "val_n": 8704,
+      "n": 17554,
+      "val_key": "7dbbd151ccbb742d701ff78dceb0dbe024f193c422bcbfa890da059cb6e325c7",
+      "test_key": "642e98fbe231a5892ad1211da97e9e5ee1a9cbfdc95e4d271f12b98aaae50f0d",
+      "q": "50979bf84e4c0a724b785f19876f2cdd80aa216cbd9a3a4da2624fb2b8ece75e",
+      "y": "7c2438d2b7048ebce912fd7d312b0b6d00d8af36f02266e8e98d5965d83d1d87",
+      "output_ids": "2a8b4f79d9db73a974529195f74cb7662d8b19f88f0f7c571da4af82214edce5",
+      "sthgcn": [
+        0.225,
+        0.394,
+        0.314
+      ],
+      "reported_pct": {
+        "ppt17": [
+          15.825,
+          33.793,
+          25.246
+        ],
+        "field_fixed_beta": [
+          21.42,
+          41.324,
+          31.773
+        ],
+        "field_val_beta": [
+          21.032,
+          40.874,
+          31.386
+        ],
+        "validation": [
+          21.602,
+          41.404,
+          31.908
+        ]
+      }
+    },
+    "moscow": {
+      "group": "new7",
+      "train_count": 27639,
+      "dictionary": 9556,
+      "val_n": 3531,
+      "n": 7099,
+      "val_key": "11e76ff8429b5c24f7e61e309ac0dbf6c56faeecae931433f9808009c3aeed79",
+      "test_key": "0b8835d1a61dc9b982b900267117dd4e18518ebd329499f55fd4ab32c34de50a",
+      "q": "2af6fbd67a2d4c2c2adfdfc55f87a371754de59c6da0aa6d5abb9ef7da757927",
+      "y": "a8b3812e05ca0f397bcb9f712ce83ae60091421c5f0afd337e4fd1d72903b393",
+      "output_ids": "0ac1ddda9b16ab74a8e30cc3b15b4f678555cc576cbf5a850f9cdd11856928de",
+      "sthgcn": [
+        0.223,
+        0.382,
+        0.308
+      ],
+      "reported_pct": {
+        "ppt17": [
+          18.805,
+          36.935,
+          28.437
+        ],
+        "field_fixed_beta": [
+          23.243,
+          41.527,
+          32.937
+        ],
+        "field_val_beta": [
+          23.243,
+          41.527,
+          32.937
+        ],
+        "validation": [
+          23.285,
+          41.513,
+          32.971
+        ]
+      }
+    },
+    "new-york": {
+      "group": "new7",
+      "train_count": 64428,
+      "dictionary": 31620,
+      "val_n": 8056,
+      "n": 16204,
+      "val_key": "545eb400d8ab9adeadf9faec36dd42bc53403613f61d64170bf595e9d017c676",
+      "test_key": "a91e7c5ae02c6212d9bf915ce29e79596311bf99e94f31b91ace16de3cb48166",
+      "q": "e70e16b132834f58a05e99df0b07bb1089d89ff0a4f58b11f59e7776e8528dba",
+      "y": "20389e303d671620506a6bda56c72fc4d6f64eb0b4a1da76b36fc3be54cd7596",
+      "output_ids": "13310754130617b33c9463b9b97bdf7766a12a393c01c0b2d56054cd5c44b809",
+      "sthgcn": [
+        0.146,
+        0.259,
+        0.207
+      ],
+      "reported_pct": {
+        "ppt17": [
+          11.343,
+          24.08,
+          18.044
+        ],
+        "field_fixed_beta": [
+          16.724,
+          29.937,
+          23.71
+        ],
+        "field_val_beta": [
+          16.724,
+          29.937,
+          23.71
+        ],
+        "validation": [
+          16.811,
+          30.153,
+          23.876
+        ]
+      }
+    },
+    "petaling-jaya": {
+      "group": "new7",
+      "train_count": 126287,
+      "dictionary": 36947,
+      "val_n": 16534,
+      "n": 33244,
+      "val_key": "92276328ecc9ddc5a9cb192bf8afc71a690486f4444384ec481f74204624bb8d",
+      "test_key": "30f56f4d8a4e1222bb3887357df14ed9cce3550332fa42383323ffbeba2e4737",
+      "q": "7de23ed1328b62b5fe993d41f068730fd198bc4ee68cc6ba8d8e79afd3e1125e",
+      "y": "d521a045d234b2a91ec6f8c400c6f525bcacebfb11e4344d41fc0d1ca869ae6d",
+      "output_ids": "221893648a7314c9a6c623fb40c03a2534702e4aa869af70113eba0d121171e4",
+      "sthgcn": [
+        0.174,
+        0.301,
+        0.241
+      ],
+      "reported_pct": {
+        "ppt17": [
+          10.233,
+          23.361,
+          17.084
+        ],
+        "field_fixed_beta": [
+          17.011,
+          33.019,
+          25.422
+        ],
+        "field_val_beta": [
+          17.053,
+          33.089,
+          25.481
+        ],
+        "validation": [
+          17.23,
+          33.341,
+          25.697
+        ]
+      }
+    },
+    "sao-paulo": {
+      "group": "new7",
+      "train_count": 62782,
+      "dictionary": 24355,
+      "val_n": 7979,
+      "n": 16083,
+      "val_key": "f666db8f6229298dc82a5cec924f58a8cdbdea8ab85b3552bc3484d7d49afe3e",
+      "test_key": "5a0f5cdce1b6d15efe0d1b22a6e956fcd81ad924c76754c41d38fc7295a9da3d",
+      "q": "c9c2698e46477633b681c2ab6fcded22a3e9f161b8a4e9e0097b821d970b9d37",
+      "y": "cc62eac165692caf3cab41134804aa57ae4b64e7d42c86824293b08a798b38ee",
+      "output_ids": "63b45dd4332993c289dcb9af790b417300f6d0292e8ffde1d6ba651c3a401041",
+      "sthgcn": [
+        0.25,
+        0.425,
+        0.344
+      ],
+      "reported_pct": {
+        "ppt17": [
+          18.902,
+          38.258,
+          29.13
+        ],
+        "field_fixed_beta": [
+          26.264,
+          45.228,
+          36.437
+        ],
+        "field_val_beta": [
+          26.27,
+          45.632,
+          36.65
+        ],
+        "validation": [
+          25.853,
+          45.613,
+          36.417
+        ]
       }
     }
   }

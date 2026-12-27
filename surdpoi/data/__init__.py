@@ -1,1 +1,1 @@
-"""SURD-POI · Eight-city next-place prediction."""
+"""SURD-POI · Fifteen-city next-place prediction."""

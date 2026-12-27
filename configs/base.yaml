@@ -1,0 +1,26 @@
+# Paths are relative to the project root. CLI arguments override run options.
+run:
+  name: paper
+  output: results
+  data: replay_data
+  device: auto
+  cities: null         # null selects every available city
+  field_from: null    # Optional path to a completed run, e.g. runs/gpu-extra-20261227-170219
+  checkpoints: best_last   # best_last or all
+
+# The Field always uses the full training cohort.
+seed: 0
+batch_size: 128
+eval_batch_size: 256
+field_epochs: 15
+controller_epochs: 2
+controller_lr: 0.0005
+alpha_grid: [0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 2.0]
+beta_grid: [0.8, 1.0, 1.2]
+defaults:
+  model: dynamic
+  surd_route: both
+  epochs: 8
+  lr: 0.002
+  stat_lr: 0.025
+  lambda_surd: 0.1

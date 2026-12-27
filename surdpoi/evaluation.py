@@ -40,6 +40,16 @@ def top_digest(top):
     return hashlib.sha256(np.asarray(top, dtype="<i8").tobytes()).hexdigest()
 
 
+def field_digest(state):
+    """Stable across archive paths and torch.save calls."""
+    digest = hashlib.sha256()
+    for name, tensor in sorted(state.items()):
+        t = tensor.detach().cpu().contiguous()
+        digest.update(str((name, t.dtype, tuple(t.shape))).encode())
+        digest.update(t.numpy().tobytes())
+    return digest.hexdigest()
+
+
 def mix(ppt, log_mass, row, col, delta, params):
     alpha, beta, gamma = params
     if gamma != 0:
@@ -101,8 +111,44 @@ def evaluate(city, cfg, ck, field, phase, settings):
 def validate_checkpoint(city, cfg, ck, profiles):
     if (ck["city"], ck["history"], ck["model"]) != (city, cfg["history"], cfg["model"]):
         raise ValueError("checkpoint for another experiment")
-    if {k: v["profile"] for k, v in ck["models"].items()} != profiles:
+
+    # Civil-time labels can vary across manifests. These two metadata
+    # fields are never read by the local-time feature pipeline or the model.
+    def canonical(p):
+        return {k: v for k, v in p.items() if k not in {"utc_offset_hours", "timezone_name"}}
+
+    if {k: canonical(v["profile"]) for k, v in ck["models"].items()} != {
+        k: canonical(v) for k, v in profiles.items()
+    }:
         raise ValueError("checkpoint profile mismatch")
+
+
+def choose_branches(grid, zero, values):
+    # Preserve positive-alpha selection, including ordering in a tie.
+    winner = max(grid, key=lambda k: quality(values[k]))
+    solo = max(zero, key=lambda k: quality(values[k]))
+    fixed = next(k for k in zero if zero[k][1] == grid[winner][1])
+    tests = dict(
+        ppt17=None, validation=grid[winner], field_fixed_beta=zero[fixed], field_val_beta=zero[solo]
+    )
+    return winner, fixed, solo, tests
+
+
+def paired(arrays, reference, candidate="validation"):
+    y = arrays["y"]
+    a = arrays[reference][:, 0] == y
+    b = arrays[candidate][:, 0] == y
+    miss = ~a & ~b
+    middle = (arrays[candidate][:, 1:] == y[:, None]).any(1)
+    return dict(
+        gain=int((b & ~a).sum()),
+        loss=int((a & ~b).sum()),
+        both_correct=int((a & b).sum()),
+        both_wrong=int(miss.sum()),
+        both_wrong_full_rank2to5=int((miss & middle).sum()),
+        both_wrong_full_outside_top5=int((miss & ~middle).sum()),
+        top1_union_pct=100 * float((a | b).mean()),
+    )
 
 
 def score_city(spec, city, cfg, ck, field, out):
@@ -116,10 +162,14 @@ def score_city(spec, city, cfg, ck, field, out):
         for i, a in enumerate(spec["alpha_grid"])
         for j, b in enumerate(spec["beta_grid"])
     }
-    val, _, val_key, _ = evaluate(city, cfg, ck, field, 1, grid)
-    winner = max(grid, key=lambda k: quality(val[k]))
-    dump(out / "validation.json", dict(winner=winner, grid=val))
-    tests = dict(ppt17=None, validation=grid[winner])
+    zero = {f"z{j}": [0.0, b, 0.0] for j, b in enumerate(spec["beta_grid"])}
+    val, _, val_key, _ = evaluate(city, cfg, ck, field, 1, {**grid, **zero})
+    winner, fixed, solo, tests = choose_branches(grid, zero, val)
+    dump(out / "validation.json", dict(winner=winner, grid={k: val[k] for k in grid}))
+    dump(
+        out / "ablation_validation.json",
+        dict(fixed=fixed, winner=solo, grid={k: val[k] for k in zero}),
+    )
     test, arrays, key, audit = evaluate(city, cfg, ck, field, 2, tests)
     result = dict(
         city=city,
@@ -130,6 +180,7 @@ def score_city(spec, city, cfg, ck, field, out):
         test_key=key,
         test=test,
         validation_winner=val[winner],
+        paired_vs_full={k: paired(arrays, k) for k in tests if k != "validation"},
         audit=audit,
     )
     # Historical results are read only after both selection and scoring.
@@ -137,9 +188,10 @@ def score_city(spec, city, cfg, ck, field, out):
     for k in ("train_count", "dictionary", "val_key", "test_key"):
         if result[k] != ref[k]:
             raise ValueError(f"{city}: {k} differs from the pinned data ledger")
-    if len(arrays["y"]) != ref["test"]["validation"]["n"]:
-        raise ValueError("Different number of test queries")
+    if len(arrays["y"]) != ref["n"] or val[winner]["n"] != ref["val_n"]:
+        raise ValueError("Different validation or test query count")
     result["sthgcn"] = ref["sthgcn"]
+    result["sthgcn_source"] = REFERENCE["sthgcn_source"]
     for m in test.values():
         m["beats"] = [m[k] > b for k, b in zip(("acc1", "acc5", "ndcg5"), ref["sthgcn"])]
     with atomic(out / "predictions.npz") as path, path.open("wb") as f:

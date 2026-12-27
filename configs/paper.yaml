@@ -1,21 +1,3 @@
-# Eight-city experiment · missing city values inherit the defaults below.
-seed: 0
-batch_size: 128
-eval_batch_size: 256
-field_epochs: 15
-controller_epochs: 2
-controller_lr: 0.0005
-alpha_grid: [0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 2.0]
-beta_grid: [0.8, 1.0, 1.2]
-
-# warm trains a static model, freezes it, then tunes its controller.
-defaults: {model: dynamic, surd_route: both, epochs: 8, lr: 0.002, stat_lr: 0.025, lambda_surd: 0.1}
-cities:
-  bandung: {epochs: 2, lambda_surd: 0.2, model: warm}
-  tokyo: {lr: 0.001}
-  beijing: {lambda_surd: 0.2, model: warm}
-  shanghai: {lambda_surd: 0.2, model: warm}
-  palembang: {}
-  melbourne: {stat_lr: 0.0125}
-  sydney: {epochs: 3}
-  tangerang: {epochs: 3, lambda_surd: 0.2, model: warm, surd_route: sample}
+# Optional experiment overlay. Leave empty to reproduce the base + 15 city files.
+run:
+  name: paper

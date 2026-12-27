@@ -40,7 +40,7 @@ def pack(x, prior, log_mass):
     return np.clip(np.rint(16 * np.column_stack((f, desc))), -127, 127).astype("int8")
 
 
-def fields(path, phase, size=128):
+def fields(path, phase, size=128, *, use_surd=True):
     """Yield full dense masses and exact CSR nonzeros in chronological order."""
     from surdpoi.data._global_stream import Stream
 
@@ -68,7 +68,8 @@ def fields(path, phase, size=128):
         snap = sid[r[row]]
         prior = np.zeros((len(row), 26), np.float32)
         ok = snap >= 0
-        prior[ok] = atoms[snap[ok], ids[good][ok]]
+        if use_surd:
+            prior[ok] = atoms[snap[ok], ids[good][ok]]
         feat = pack(x[good], prior, np.log(mass[row, col]))
         target = vocab.searchsorted(a["p"][q[r]])
         yield r, mass, row, col, feat, target
