@@ -1,0 +1,30 @@
+# The unmodified base schedule is always present. Each city's validation set
+# selects a positive deployment alpha, joint epoch and schedule. No test ranking.
+# Change alpha within an epoch, or replace the base schedule, only on a
+# validation gain of at least two hits with <=0.20 percentage point NDCG@5 loss.
+min_gain_hits: 2
+max_ndcg_drop_pp: 0.2
+eval_grid: [0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.275, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0]
+profiles:
+  steady:
+    lambda_surd: 0.05
+    ppt: {epochs: 2, lr: 0.001, stat_lr: 0.0125}
+    joint: {epochs: 4, lr: 0.000015, stat_lr: 0.00015, kernel_lr: 0.0001, ppt_loss_weight: 0.1}
+  adapt:
+    lambda_surd: 0.2
+    ppt: {epochs: 2, lr: 0.0015, stat_lr: 0.02}
+    joint: {epochs: 4, lr: 0.00005, stat_lr: 0.0005, kernel_lr: 0.0004, ppt_loss_weight: 0.35}
+  longer:
+    lambda_surd: 0.1
+    ppt: {epochs: 6, lr: 0.0015, stat_lr: 0.02}
+    joint: {epochs: 6, lr: 0.00006, stat_lr: 0.0006, kernel_lr: 0.0003, ppt_loss_weight: 0.25}
+# Base + two trials per city. Cities with <= 12,000 Train queries get a longer schedule.
+default: [steady, adapt]
+cities:
+  tokyo: [steady, longer]
+  beijing: [steady, longer]
+  shanghai: [steady, longer]
+  palembang: [steady, longer]
+  melbourne: [steady, longer]
+  sydney: [steady, longer]
+  tangerang: [steady, longer]

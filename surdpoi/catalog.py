@@ -153,6 +153,11 @@ def publish(shared, city, *, verified=None, control=None, rebuild=True):
                 **{k + "_pct": m[k] * 100 for k in METRICS},
                 selected_epochs="+".join(map(str, epochs.values())) if model else "",
                 alpha=a,
+                train_alpha=info.get("train_alpha"),
+                profile_name=info.get("profile_name"),
+                snapshot_days=params.get("days"),
+                kernel_lr=params.get("kernel_lr"),
+                ppt_loss_weight=params.get("ppt_loss_weight"),
                 beta=b,
                 field_id=field,
                 shared_kernel_id=info.get("shared_kernel_id"),
@@ -274,7 +279,7 @@ COLUMNS = (
     "city source method branch experiment config_id run_id n acc1_pct acc5_pct ndcg5_pct "
     "acc1_delta_pp acc5_delta_pp ndcg5_delta_pp model seed epochs selected_epochs lr stat_lr "
     "lambda_surd surd_route batch_size alpha beta field_id field_city_count field_epochs "
-    "train_s eval_s started path reference shared_kernel_id"
+    "train_s eval_s started path reference shared_kernel_id profile_name train_alpha kernel_lr ppt_loss_weight snapshot_days"
 ).split()
 
 

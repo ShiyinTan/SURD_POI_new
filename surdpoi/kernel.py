@@ -36,11 +36,14 @@ def closed_trips(trip, times, past, cutoff):
     return ends
 
 
-def batches(city, phase, raw, cache, *, folds=5, step=1, days=0, joint=False):
+def batches(
+    city, phase, raw, cache, *, folds=5, step=1, days=0, joint=False, incremental=None
+):
     """Produce compressed training batches or exact dense-ranking inputs.
 
     Only Train provides optimization targets. With days>0 the index contains
-    observations before the time bucket of the last prefix visit. With days=0
+    observations before the time bucket of the last prefix visit. The
+    incremental switch is for equivalence tests on short intervals. With days=0
     it is a fixed offline Train basis, cross-fitted by whole trail on Train.
     """
     if days < 0 or folds < 2 or step < 1:
@@ -84,11 +87,24 @@ def batches(city, phase, raw, cache, *, folds=5, step=1, days=0, joint=False):
             times = a["t"]
             span = 86400 * days
             dates = (times[q[ix] - 1] // span) * span
+            # Preserve sparse row order in weekly training for numerical parity
+            # with the pilot. Scoring gathers by venue ID and is order independent.
+            fast = (days == 1 or (phase > 0 and days <= 7)) if incremental is None else incremental
+            if fast:
+                index = Kernel(
+                    tape, xyz, np.empty(0, np.int64), np.zeros(len(tape), np.int64),
+                    int(a["n_train_poi"]),
+                )
             for g in np.split(np.arange(len(ix)), np.flatnonzero(np.diff(dates)) + 1):
                 cutoff = dates[g[0]]
-                past = times < cutoff
-                ended = closed_trips(trip, times, past, cutoff)
-                state = fit(past, ended)
+                if fast:
+                    index.advance(int(cutoff))
+                    mass = index.mass()
+                    state = index, mass, mass[vocab].sum(dtype="d")
+                else:
+                    past = times < cutoff
+                    ended = closed_trips(trip, times, past, cutoff)
+                    state = fit(past, ended)
                 for lo in range(0, len(g), 256):
                     yield ix[g[lo : lo + 256]], state
                 del state

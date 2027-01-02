@@ -1,0 +1,41 @@
+# Validation-only. The mandatory base schedule always stays in the shortlist.
+min_gain_hits: 2
+max_ndcg_drop_pp: 0
+protect_top5: true
+eval_grid: [0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.275, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0]
+profiles:
+  steady:
+    lambda_surd: 0.05
+    ppt: {epochs: 2, lr: 0.001, stat_lr: 0.0125}
+    joint: {epochs: 4, lr: 0.000015, stat_lr: 0.00015, kernel_lr: 0.0001, ppt_loss_weight: 0.1}
+  weekly:
+    past_days: 7
+    joint: {epochs: 2, lr: 0.000015, stat_lr: 0.00015, kernel_lr: 0.0001, ppt_loss_weight: 0.1}
+  daily:
+    past_days: 1
+    lambda_surd: 0.05
+    ppt: {epochs: 2, lr: 0.001, stat_lr: 0.0125}
+    joint: {epochs: 3, lr: 0.00001, stat_lr: 0.0001, kernel_lr: 0.00008, ppt_loss_weight: 0.15}
+  gentle:
+    lambda_surd: 0.1
+    ppt: {epochs: 2, lr: 0.001, stat_lr: 0.025}
+    joint: {epochs: 2, lr: 0.000005, stat_lr: 0.00005, kernel_lr: 0.000025, ppt_loss_weight: 0.3}
+  compact:
+    batch_size: 64
+    lambda_surd: 0.2
+    ppt: {epochs: 2, lr: 0.0008, stat_lr: 0.01}
+    joint: {epochs: 2, lr: 0.00001, stat_lr: 0.0001, kernel_lr: 0.00005, ppt_loss_weight: 0.1}
+  smooth:
+    batch_size: 256
+    lambda_surd: 0.05
+    ppt: {epochs: 3, lr: 0.002, stat_lr: 0.03}
+    joint: {epochs: 2, lr: 0.00002, stat_lr: 0.0002, kernel_lr: 0.00008, ppt_loss_weight: 0.25}
+default: [steady, weekly, daily]
+cities:
+  shanghai: [steady, weekly, gentle, compact, smooth]
+  palembang: [steady, weekly, gentle, compact, smooth]
+  beijing: [steady, weekly, gentle, compact, smooth]
+  sydney: [steady, weekly, gentle, compact, smooth]
+  tokyo: [steady, weekly, gentle, compact, smooth]
+  melbourne: [steady, weekly, gentle, compact, smooth]
+  tangerang: [steady, weekly, gentle, compact, smooth]
