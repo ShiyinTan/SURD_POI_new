@@ -280,7 +280,7 @@ class Kernel {
         return x;
     }
     py::tuple predict(Array<I> last) const {
-        return predict_plus(last, Array<I>({last.size(), py::ssize_t(0)}), false);
+        return predict_plus(last, Array<I>(py::array::ShapeContainer{last.size(), py::ssize_t(0)}), false);
     }
     py::tuple predict_plus(Array<I> last, Array<I> extra, bool expanded=true) const {
         auto extra_id = extra.unchecked<2>();
