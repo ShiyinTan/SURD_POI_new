@@ -75,6 +75,84 @@ class Kernel {
     map<Cell, vector<int>> geo;
     vector<int> frequent;
     int n;
+    // State for short, strictly historical snapshots. The original constructor
+    // remains the reference for offline and long-interval fits.
+    vector<int> ordered, first_geo, last_category;
+    size_t visible = 0, expired = 0;
+    I last_cut = -1;
+    bool incremental = false;
+
+    template<class T> static void put(vector<T>& dst, T value) {
+        dst.insert(upper_bound(dst.begin(), dst.end(), value), value);
+    }
+
+    void set_end(int i, bool on) {
+        if (terminal[i] == on) return;
+        terminal[i] = on;
+        const auto &e = tape[i];
+        if (!e.slot) return;
+        const auto &a = tape[i - 1];
+        auto &v = item[e.p];
+        if (on) put(v.stop_times, a.t);
+        else {
+            auto it = lower_bound(v.stop_times.begin(), v.stop_times.end(), a.t);
+            if (it == v.stop_times.end() || *it != a.t) throw logic_error("Missing trip end");
+            v.stop_times.erase(it);
+        }
+        int change = on ? 1 : -1;
+        v.stop += change;
+        item[a.p].ends[e.p] += change;
+        cat[e.c].stop += change;
+    }
+
+    void observe(int i) {
+        const auto &e = tape[i];
+        auto &v = item[e.p];
+        if (fitted[i] || (e.slot && !fitted[i - 1])) throw logic_error("Invalid event order");
+        fitted[i] = true;
+        if (e.p < n) put(person[e.u], i);
+        put(v.times, e.t);
+        auto user = lower_bound(v.visitors.begin(), v.visitors.end(), e.u);
+        if (user == v.visitors.end() || *user != e.u) v.visitors.insert(user, e.u);
+        // Match the reference index's first coordinate and last category in tape order.
+        if (i < first_geo[e.p] && isfinite(e.loc[0])) {
+            if (isfinite(v.xyz[0])) {
+                auto &old = geo[cell(v.xyz)];
+                old.erase(remove(old.begin(), old.end(), e.p), old.end());
+            }
+            first_geo[e.p] = i;
+            v.xyz = e.loc;
+            geo[cell(v.xyz)].push_back(e.p);
+        }
+        if (i > last_category[e.p]) {
+            last_category[e.p] = i;
+            v.cat = e.c;
+        }
+        v.occ++;
+        cat[e.c].occ++;
+        v.clock[int(hour(e.t))]++;
+        if (!e.slot) {
+            v.start++;
+            return;
+        }
+        set_end(i - 1, false);
+        const auto &a = tape[i - 1];
+        auto &src = item[a.p];
+        v.arrive++;
+        src.depart++;
+        src.pair[e.p]++;
+        v.reverse[a.p]++;
+        v.dep[int(hour(a.t))]++;
+        src.to_cat[e.c]++;
+        cat[a.c].next[e.p]++;
+        cat[a.c].out[e.c]++;
+        put(src.dest[e.p], a.t);
+        put(src.moves, make_pair(a.t, e.p));
+        for (int j = i - e.slot; j < i; j++) {
+            item[tape[j].p].co[e.p]++;
+            v.co[tape[j].p]++;
+        }
+    }
 
   public:
     Kernel(Array<I> events, Array<double> loc, Array<I> fit, Array<I> ends, int npoi) : n(npoi) {
@@ -166,6 +244,33 @@ class Kernel {
                 frequent.push_back(p);
         }
     }
+    void advance(I cutoff) {
+        if (!incremental) {
+            if (find(fitted.begin(), fitted.end(), true) != fitted.end())
+                throw invalid_argument("Advance requires an empty initial snapshot");
+            first_geo.assign(item.size(), int(tape.size()));
+            last_category.assign(item.size(), -1);
+            for (int i = 0; i < int(tape.size()); ++i) ordered.push_back(i);
+            stable_sort(ordered.begin(), ordered.end(), [&](int i, int j) {
+                return tape[i].t < tape[j].t;
+            });
+            incremental = true;
+        }
+        if (cutoff < last_cut) throw invalid_argument("Snapshot cannot move backwards");
+        last_cut = cutoff;
+        while (visible < ordered.size() && tape[ordered[visible]].t < cutoff)
+            observe(ordered[visible++]);
+        while (expired < visible && tape[ordered[expired]].t + 86400 < cutoff) {
+            int i = ordered[expired++];
+            // A successor only matters if observed strictly before the cutoff.
+            if (i+1 == int(tape.size()) || !fitted[i+1] || !tape[i+1].slot)
+                set_end(i, true);
+        }
+        frequent.clear();
+        for (int p = 0; p < n; ++p)
+            if (item[p].stop >= max(4., double(visible) * .003)) frequent.push_back(p);
+    }
+
     // Background logits for ALL classes. The learned correction is zero off support.
     py::array_t<float> mass() const {
         py::array_t<float> x(n);
@@ -189,7 +294,7 @@ class Kernel {
             auto mem = person[a.u];
             for (int i : context[a.u]) {
                 const auto &e = tape[i];
-                if (e.p < n && e.t < a.t && i - e.slot != end - a.slot)
+                if (!fitted[i] && e.p < n && e.t < a.t && i - e.slot != end - a.slot)
                     mem.push_back(i);
             }
             int base = ids.size();
@@ -476,6 +581,7 @@ class Kernel {
 PYBIND11_MODULE(_kernel_field, m) {
     py::class_<Kernel>(m, "Kernel", py::module_local())
         .def(py::init<Array<I>, Array<double>, Array<I>, Array<I>, int>())
+        .def("advance", &Kernel::advance)
         .def("mass", &Kernel::mass)
         .def("predict", &Kernel::predict);
 }

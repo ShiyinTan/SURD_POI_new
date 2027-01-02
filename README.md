@@ -8,6 +8,14 @@ Predict a user's next check-in from place, category, time and location sequences
 
 ![SURD-POI scoring architecture](docs/architecture.svg)
 
+## Second validation search
+
+Run `CUDA_VISIBLE_DEVICES=2 bash tools/tune_unified15_v2.sh` on one available GPU. See [the updated protocol](docs/unified_search_v2_zh.md) for the candidate schedules, checks and comparison files. The earlier commands remain available.
+
+## Per-city tuning under the unified architecture
+
+See the [validation-only tuning guide](docs/unified_search_zh.md). To reuse a completed 15-city past run, set `CUDA_VISIBLE_DEVICES` to one free card and run `bash tools/tune_unified15.sh`. This produces an independent comparison against that run and STHGCN. The ordinary unified command remains unchanged.
+
 ## Unified PPT-17 + Kernel + Joint
 
 Use the [15-city guide (中文)](docs/unified_zh.md) and [unified configuration](configs/unified.yaml) for a single training policy across cities. After environment setup, run

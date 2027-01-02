@@ -92,7 +92,7 @@ def validate(cfg):
     return cfg
 
 
-def plan(cfg, cities=None):
+def plan(cfg, cities=None, search=None):
     validate(cfg)
     if cities is None:
         cities = list(SOURCES)
@@ -103,7 +103,7 @@ def plan(cfg, cities=None):
     ):
         raise ValueError("Expected unique supported cities")
     cities = [c for c in SOURCES if c in cities]
-    return dict(
+    result = dict(
         cities=cities,
         recipe=cfg,
         policy="joint_only",
@@ -115,6 +115,11 @@ def plan(cfg, cities=None):
         ),
         test_n=sum(REFERENCE["cities"][c]["n"] for c in cities),
     )
+    if search is not None:
+        from .tuning import validate_search
+
+        result["search"] = validate_search(cfg, search)
+    return result
 
 
 def ppt_recipe(cfg):
@@ -139,6 +144,21 @@ def joint_config(meta):
     cfg = meta["recipe"]
     return dict(
         cfg["joint"],
+        **(
+            {
+                k: meta[k]
+                for k in (
+                    "eval_grid",
+                    "profile_name",
+                    "min_gain_hits",
+                    "max_ndcg_drop_pp",
+                    "protect_top5",
+                )
+                if k in meta
+            }
+            if "eval_grid" in meta
+            else {}
+        ),
         unified=True,
         protocol=cfg["protocol"],
         days=meta["days"],
@@ -231,7 +251,7 @@ def shared_fit(run, meta, raw, device):
     return load(dest)
 
 
-def optimize_city(run, meta, shared, city, raw, device):
+def optimize_city(run, meta, shared, city, raw, device, *, validation_inputs=None):
     folder = run / city
     t = monotonic()
     cfg = meta["recipe"]
@@ -247,7 +267,11 @@ def optimize_city(run, meta, shared, city, raw, device):
     net = KernelField().to(device)
     net.load_state_dict(shared["state"])
     scores = score_local(city, raw, run / "cache", device, local, 1)
-    stream = batches(city, 1, raw, run / "cache", days=meta["days"])
+    stream = (
+        validation_inputs(city, meta["days"])
+        if validation_inputs is not None
+        else batches(city, 1, raw, run / "cache", days=meta["days"])
+    )
     grid = tune(net, stream, city, device, cfg["alpha_grid"], scores)
     del scores, net
     chosen = max(grid, key=quality)
@@ -260,7 +284,17 @@ def optimize_city(run, meta, shared, city, raw, device):
     dump(folder / "calibration.json", dict(grid=grid, **init))
     previous = {"kernel": shared["history"], **read(folder / "epochs.json")}
     resolved = dict(joint_config(meta), **init)
-    n = fit(run, city, resolved, local, shared["state"], raw, device, previous=previous)
+    n = fit(
+        run,
+        city,
+        resolved,
+        local,
+        shared["state"],
+        raw,
+        device,
+        previous=previous,
+        validation_inputs=validation_inputs,
+    )
     lock_selection(run, city)
     dump(
         folder / "trained.json",
@@ -268,9 +302,13 @@ def optimize_city(run, meta, shared, city, raw, device):
     )
 
 
-def check_selection(run, meta, city, shared):
+def check_selection(run, meta, city, shared, *, promoted=False):
     """Bind the frozen decision to its history, training plan and initialization."""
     folder = run / city
+    if "search" in meta:
+        from .tuning import verify_winner
+
+        return verify_winner(run, meta, city, shared)
     opt = read(folder / "trained.json")
     init = read(folder / "calibration.json")
     grid = init.pop("grid")
@@ -280,8 +318,22 @@ def check_selection(run, meta, city, shared):
     spec = meta["recipe"]
     h = history["joint"]
     best = max(h, key=lambda r: quality(r["validation"]))
+    expected = dict(joint_config(meta), **init)
+    if "eval_grid" in meta:
+        from .tuning import check_grid
+
+        check_grid(h, meta, init["alpha"], city)
+        expected.update(train_alpha=init["alpha"], alpha=best["eval_alpha"])
+        if (chosen["train_alpha"], chosen["alpha"], chosen["profile_name"]) != (
+            init["alpha"],
+            best["eval_alpha"],
+            meta["profile_name"],
+        ):
+            raise ValueError("Deployment alpha or schedule mismatch")
+    parent = meta.get("parent_id", recipe_digest(meta))
     if not (
-        opt["plan_id"] == recipe_digest(meta) == shared["plan_id"]
+        opt["plan_id"] == (parent if promoted else recipe_digest(meta))
+        and shared["plan_id"] == parent
         and opt["n"]
         == math.ceil(REFERENCE["cities"][city]["train_count"] / spec["joint"]["stride"])
         and [g["alpha"] for g in grid] == spec["alpha_grid"]
@@ -294,7 +346,7 @@ def check_selection(run, meta, city, shared):
         == chosen["shared_kernel_id"]
         == shared["field_id"]
         == field_digest(shared["state"])
-        and model["config"] == dict(joint_config(meta), **init)
+        and model["config"] == expected
         and model["city"] == city
         and model["local"]["parameters"] == catalog.local_params(ppt_recipe(spec), city)
         and set(history) == {"kernel", "dynamic", "joint"}
@@ -327,6 +379,14 @@ def pipeline(run, meta, raw, device):
     cities = meta["cities"]
     build()
     fetch_missing(raw, cities)
+    if read(run / "runtime.json").get("reuse_shared"):
+        imported = read(run / "shared_source.json")
+        ck = load(run / "shared" / "kernel.pt")
+        if (
+            ck["field_id"] != imported["field_id"]
+            or len(ck["history"]) != meta["recipe"]["kernel"]["epochs"]
+        ):
+            raise ValueError("Expected the complete imported Kernel")
     shared = shared_fit(run, meta, raw, device)
     frozen = {}
     for city in cities:
@@ -336,8 +396,22 @@ def pipeline(run, meta, raw, device):
             log(
                 run, f"{city}: Dynamic PPT-17, positive alpha, mandatory joint training"
             )
-            optimize_city(run, meta, shared, city, raw, device)
+            if "search" in meta:
+                from .tuning import optimize
+
+                optimize(run, meta, shared, city, raw, device)
+            else:
+                optimize_city(run, meta, shared, city, raw, device)
         frozen[city] = check_selection(run, meta, city, shared)
+    if "search" in meta:
+        from .tuning import export_rows
+        from .report import csv_text
+        from .io import write
+
+        rows = [
+            r for c in cities for r in export_rows(c, read(run / c / "search.json"))
+        ]
+        write(run / "search.csv", csv_text(rows))
     # Validation choices for the entire cohort are immutable before any test inference.
     lock = run / "frozen.json"
     if lock.exists():
@@ -369,7 +443,14 @@ def pipeline(run, meta, raw, device):
 
 def execute(args):
     if args.resume:
-        if args.config or args.protocol or args.cities or args.out:
+        if (
+            args.config
+            or args.protocol
+            or args.cities
+            or args.out
+            or args.search
+            or args.reuse_shared
+        ):
             raise ValueError(
                 "Resume uses the original plan, cohort and output directory"
             )
@@ -377,7 +458,7 @@ def execute(args):
         meta = read(run / "unified.json")
         layout = read(run / "layout.json")
         if (
-            plan(meta["recipe"], meta["cities"]) != meta
+            plan(meta["recipe"], meta["cities"], meta.get("search")) != meta
             or list(layout["configs"]) != meta["cities"]
             or layout["mode"] != "kernel_unified_" + meta["recipe"]["protocol"]
         ):
@@ -386,7 +467,13 @@ def execute(args):
         cfg = read_yaml(args.config or ROOT / "configs/unified.yaml")
         if args.protocol:
             cfg["protocol"] = args.protocol
-        meta = plan(cfg, args.cities)
+        if args.reuse_shared and not args.search:
+            raise ValueError("--reuse-shared requires --search")
+        meta = plan(cfg, args.cities, read_yaml(args.search) if args.search else None)
+    if not args.resume and args.reuse_shared:
+        from .tuning import read_shared
+
+        read_shared(meta, args.reuse_shared)
     if args.plan:
         print(yaml.safe_dump(meta, sort_keys=False))
         return
@@ -407,14 +494,35 @@ def execute(args):
             args.out or ROOT / "results",
             None,
             meta["cities"],
-            dict(name=name, checkpoints="best_last"),
+            dict(
+                name=name
+                + (
+                    "_tuned_v2"
+                    if meta.get("search", {}).get("protect_top5")
+                    else "_tuned"
+                    if args.search
+                    else ""
+                ),
+                checkpoints="best_last",
+            ),
             name,
             field_cities=meta["cities"],
             kernel=params,
         )
         dump(run / "unified.json", meta)
-        dump(run / "runtime.json", dict(device=device, threads=torch.get_num_threads()))
+        dump(
+            run / "runtime.json",
+            dict(
+                device=device,
+                threads=torch.get_num_threads(),
+                reuse_shared=bool(args.reuse_shared),
+            ),
+        )
         snapshot(run)
+        if args.reuse_shared:
+            from .tuning import import_shared
+
+            import_shared(run, meta, args.reuse_shared)
     with (run / ".unified.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

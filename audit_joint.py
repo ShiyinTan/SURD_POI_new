@@ -42,7 +42,7 @@ def verify(folder, city, raw=None, cache=None, device="cpu"):
         frozen = read(run / "frozen.json")
         shared = load(run / "shared" / "kernel.pt")
         if not (
-            spec == plan(spec["recipe"], spec["cities"])
+            spec == plan(spec["recipe"], spec["cities"], spec.get("search"))
             and set(frozen) == set(spec["cities"])
             and meta["shared_kernel_id"] == shared["field_id"]
             and meta["selected_model"] == chosen["selected_model"] == "joint"
@@ -53,6 +53,12 @@ def verify(folder, city, raw=None, cache=None, device="cpu"):
         init = read(folder / "calibration.json")
         init.pop("grid")
         params.update(init)
+        if "search" in spec:
+            if (meta["profile_name"], meta["train_alpha"], meta["alpha"]) != (
+                chosen["profile_name"], chosen["train_alpha"], chosen["alpha"]
+            ):
+                raise ValueError("Mismatched published hyperparameters")
+            params.update(train_alpha=init["alpha"], alpha=chosen["alpha"])
     ppt = field_digest(model["local"]["checkpoint"]["models"]["dynamic"]["state"])
     kernel = field_digest(model["kernel"])
     n = math.ceil(ref["train_count"] / cfg["stride"])
@@ -60,7 +66,8 @@ def verify(folder, city, raw=None, cache=None, device="cpu"):
         meta["city"] == model["city"] == city
         and meta["branch"] == branch
         and (cfg["protocol"], cfg["days"] == 0) in {("offline", True), ("past", False)}
-        and meta["alpha"] == cfg["initial_validation"]["alpha"] == cfg["alpha"]
+        and meta["alpha"] == cfg["alpha"]
+        and cfg.get("train_alpha", cfg["alpha"]) == cfg["initial_validation"]["alpha"]
         and meta["beta"] == cfg["beta"] == 1.0
         and meta["val_key"] == ref["val_key"]
         and meta["test_key"] == ref["test_key"]

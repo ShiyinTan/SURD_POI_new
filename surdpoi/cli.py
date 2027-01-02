@@ -36,6 +36,8 @@ def parser():
         help="Train Kernel + PPT-17, then require joint fine-tuning in every city.",
     )
     u.add_argument("--config", type=Path, help="Default configs/unified.yaml")
+    u.add_argument("--search", type=Path, help="Validation-only per-city search YAML")
+    u.add_argument("--reuse-shared", type=Path, help="Base unified run directory for Kernel initialization")
     u.add_argument("--protocol", choices=("past", "offline"), help="Override YAML for the entire cohort")
     u.add_argument("--cities", nargs="+", choices=tuple(SOURCES), help="Subset for both stages, default all 15")
     u.add_argument("--device", default="auto")

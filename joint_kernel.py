@@ -176,7 +176,7 @@ def pack(city, cfg, epoch, ppt, kernel, local):
     )
 
 
-def fit(run, city, cfg, local, weights, raw, device, *, previous=None):
+def fit(run, city, cfg, local, weights, raw, device, *, previous=None, validation_inputs=None):
     set_seed(cfg["seed"])
     cache = run / "cache"
     folder = run / city
@@ -205,8 +205,18 @@ def fit(run, city, cfg, local, weights, raw, device, *, previous=None):
         t = monotonic()
         row = train_epoch(ppt, kernel, data, table, opt, cfg)
         bundle = pack(city, cfg, epoch, ppt, kernel, local)
-        a = predict(bundle, raw, cache, device, 1)
-        val = metrics(a["y"], a["top"])
+        if "eval_grid" in cfg:
+            from surdpoi.tuning import best_alpha, grid_scores
+
+            grid = grid_scores(bundle, raw, cache, device, validation_inputs)
+            alpha, val = best_alpha(grid, cfg["alpha"], cfg)
+            row.update(eval_alpha=alpha, alpha_grid=grid)
+            # Training uses the fixed pre-joint coefficient. Only the deployment
+            # copy stores the recalibrated value used by predict() and replay.
+            bundle["config"] = dict(cfg, train_alpha=cfg["alpha"], alpha=alpha)
+        else:
+            a = predict(bundle, raw, cache, device, 1)
+            val = metrics(a["y"], a["top"])
         if best is None or quality(val) > quality(best["validation"]):
             best = dict(epoch=epoch, validation=val)
             save(folder / "joint.pt", dict(bundle, validation=val))
@@ -258,6 +268,9 @@ def lock_selection(run, city):
         ppt_id=ppt,
         field_id=field,
     )
+    if "profile_name" in cfg:
+        policy.update(profile_name=cfg["profile_name"], train_alpha=cfg["train_alpha"])
+        decision.update(policy, alpha=cfg["alpha"])
     frozen = run / "frozen.json"
     if cfg.get("unified") and frozen.exists():
         if decision != read(frozen)[city] or decision != read(
