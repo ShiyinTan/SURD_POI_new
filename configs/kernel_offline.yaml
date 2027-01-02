@@ -1,0 +1,24 @@
+# Supervised offline reference set. Train can have timestamps later than a query.
+protocol: offline
+days: 0
+seed: 0
+lr: 0.003
+epochs: 25
+decay_at: [8, 13, 22]
+validate_at: [3, 7, 12, 15, 18, 21, 25]
+# Chronological stride for training the shared MLP. All validation/test queries are kept.
+stride:
+  palembang: 1
+  shanghai: 1
+  beijing: 1
+  istanbul: 2
+  kuwait-city: 3
+  petaling-jaya: 4
+# Every city must fuse a trained PPT-17. Validation selects alpha. Beta is 1.
+ppt_grid:
+  palembang: [0.1, 0.2, 0.35, 0.5, 1.0]
+  shanghai: [0.1, 0.2, 0.35, 0.5, 1.0]
+  beijing: [0.1, 0.2, 0.35, 0.5, 1.0]
+  istanbul: [0.1, 0.2, 0.35, 0.5, 1.0]
+  kuwait-city: [0.1, 0.2, 0.35, 0.5, 1.0]
+  petaling-jaya: [0.1, 0.2, 0.35, 0.5, 1.0]

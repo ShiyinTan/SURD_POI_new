@@ -30,6 +30,19 @@ def parser():
         description="SURD-POI  |  Full-catalog next-place prediction",
     )
     commands = p.add_subparsers(dest="command", required=True)
+    u = commands.add_parser(
+        "unified",
+        allow_abbrev=False,
+        help="Train Kernel + PPT-17, then require joint fine-tuning in every city.",
+    )
+    u.add_argument("--config", type=Path, help="Default configs/unified.yaml")
+    u.add_argument("--protocol", choices=("past", "offline"), help="Override YAML for the entire cohort")
+    u.add_argument("--cities", nargs="+", choices=tuple(SOURCES), help="Subset for both stages, default all 15")
+    u.add_argument("--device", default="auto")
+    u.add_argument("--data", type=Path, default=ROOT / "replay_data")
+    u.add_argument("--out", type=Path, help="Default results")
+    u.add_argument("--plan", action="store_true", help="Validate and print without downloading or training")
+    u.add_argument("--resume", type=Path, help="Resume this unified run with its saved recipe")
     for name, help_text in [
         ("config", "Preview resolved settings without training."),
         ("train", "Fit the shared field once, then train city models."),
@@ -310,7 +323,10 @@ def main():
     p = parser()
     a = p.parse_args()
     try:
-        if a.command in ("summary", "import-run", "config"):
+        if a.command == "unified":
+            from .unified import execute
+            execute(a)
+        elif a.command in ("summary", "import-run", "config"):
             from .catalog import import_run, local_params, summarize
             from .config import experiment
 

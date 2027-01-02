@@ -17,7 +17,15 @@ from .config import NEW7, OLD8, REFERENCE, RESOURCES, SOURCES, recipe_digest, se
 from .io import dump, epoch_table, write
 from .report import METHODS, METRICS, collect, csv_text, read, verify_city
 
-LABELS = {**METHODS, "field_no_surd": "Field without SURD"}
+LABELS = {
+    **METHODS, "field_no_surd": "Field without SURD",
+    "kernel_unified_past": "Kernel + Joint (past)",
+    "kernel_unified_offline": "Kernel + Joint (offline)",
+    "kernel_joint_past": "Kernel Field (joint, past only)",
+    "kernel_joint_offline": "Kernel Field (joint, offline Train)",
+    "kernel_past": "Kernel Field (past only)",
+    "kernel_offline": "Kernel Field (offline Train)",
+}
 GROUPS = {"all15": set(SOURCES), "old8": OLD8, "new7": NEW7}
 PAPER = "https://arxiv.org/pdf/2505.11239#page=14"
 
@@ -27,7 +35,7 @@ def local_params(spec, city):
     return {key: value for key, value in effective.items() if key not in {"device", "cache", "raw"}}
 
 
-def start(root, spec, cities, options, mode, *, original=None, field_cities=None):
+def start(root, spec, cities, options, mode, *, original=None, field_cities=None, kernel=None):
     """Keep each city's only copy under its dataset. Relative links support existing evaluators."""
     root = Path(root).resolve()
     check_root(root)
@@ -59,11 +67,18 @@ def start(root, spec, cities, options, mode, *, original=None, field_cities=None
             local = {k: v for k, v in effective.items() if k not in {"cache", "raw", "device"}}
         if mode == "field_no_surd":
             local = {"use_surd": False, "seed": spec["seed"]}
+        if kernel is not None:
+            local = dict(kernel, model=mode, batch_size=kernel.get("batch_size", 256))
+            if mode.startswith("kernel_joint_"):
+                local.update(local.pop("per_city")[city])
         config = dict(
             city=city,
             parameters=local,
             field_cities=layout["fields"],
-            field_epochs=spec["field_epochs"] if spec else None,
+            field_epochs=spec["field_epochs"] if spec else (
+                kernel["kernel"]["epochs"] if mode.startswith("kernel_unified_")
+                else (kernel or {}).get("epochs")
+            ),
             alpha_grid=spec["alpha_grid"] if spec and mode != "field_no_surd" else None,
             beta_grid=spec["beta_grid"] if spec else None,
         )
@@ -105,7 +120,7 @@ def publish(shared, city, *, verified=None, control=None, rebuild=True):
     info = read(folder / "report.json") if control is None else control
     if control is None:
         v = verified or verify_city(folder)
-        scores = {k: v["results"][k] for k in METHODS if k in v["results"] and k != "sthgcn"}
+        scores = {k: v["results"][k] for k in LABELS if k in v["results"] and k != "sthgcn"}
     else:
         scores = {"field_no_surd": dict(**control, params=[0.0, control["beta"], 0.0])}
     meta = next(
@@ -122,12 +137,14 @@ def publish(shared, city, *, verified=None, control=None, rebuild=True):
     rows = []
     for key, m in scores.items():
         a, b, _ = m.get("params") or [None] * 3
-        model = key in ("validation", "ppt17")
+        if key.startswith("kernel_") and (type(a) not in (int, float) or not math.isfinite(a) or a<=0):
+            raise ValueError("Kernel results require a strictly positive PPT-17 coefficient")
+        model = key in ("validation", "ppt17") or key.startswith("kernel_")
         rows.append(
             dict(
                 city=city,
                 source=layout["mode"],
-                method=LABELS[key],
+                method=("PPT-17 + " if key.startswith("kernel_") else "") + LABELS[key],
                 branch=key,
                 experiment=layout["experiment"],
                 config_id=cfg["config_id"],
@@ -138,6 +155,7 @@ def publish(shared, city, *, verified=None, control=None, rebuild=True):
                 alpha=a,
                 beta=b,
                 field_id=field,
+                shared_kernel_id=info.get("shared_kernel_id"),
                 field_city_count=len(layout["fields"]) or None,
                 field_epochs=cfg["field_epochs"],
                 **{
@@ -202,7 +220,14 @@ def baseline_rows():
 def macro_rows(data):
     groups = defaultdict(dict)
     for row in data:
-        key = (row.get("run_id"), row["method"], row.get("field_id"))
+        # Final city-specific kernels differ after fine-tuning. Only this branch
+        # groups by the shared starting checkpoint. Never combine separate runs.
+        group_id = row.get("field_id")
+        if row.get("branch", "").startswith("kernel_unified_"):
+            group_id = row.get("shared_kernel_id")
+            if not group_id or not row.get("run_id") or row.get("source") != row["branch"]:
+                raise ValueError("Missing unified run identity")
+        key = (row.get("run_id"), row["method"], group_id)
         groups[key][row["city"]] = row
     for group, required in GROUPS.items():
         for by_city in groups.values():
@@ -224,6 +249,9 @@ def macro_rows(data):
                     "started",
                 )
             }
+            if first.get("branch", "").startswith("kernel_unified_"):
+                row["shared_kernel_id"] = first["shared_kernel_id"]
+                row["field_id"] = None
             row.update(
                 city=group,
                 **{
@@ -246,7 +274,7 @@ COLUMNS = (
     "city source method branch experiment config_id run_id n acc1_pct acc5_pct ndcg5_pct "
     "acc1_delta_pp acc5_delta_pp ndcg5_delta_pp model seed epochs selected_epochs lr stat_lr "
     "lambda_surd surd_route batch_size alpha beta field_id field_city_count field_epochs "
-    "train_s eval_s started path reference"
+    "train_s eval_s started path reference shared_kernel_id"
 ).split()
 
 
