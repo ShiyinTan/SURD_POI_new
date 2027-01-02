@@ -1,0 +1,25 @@
+# python main.py unified --device cuda:0
+# One policy for all 15 cities. No per-city branch switch or Field fallback.
+protocol: past           # past | offline. Offline permits later Train events.
+past_days: 42
+seed: 0
+batch_size: 128
+eval_batch_size: 256
+lambda_surd: 0.1
+alpha_grid: [0.1, 0.2, 0.35, 0.5, 1.0]
+kernel:
+  epochs: 12             # all cities start joint training at the same final epoch
+  lr: 0.003
+  decay_at: [6, 10]
+  stride: 1              # Train only, 1 keeps every eligible query
+ppt:
+  epochs: 2
+  lr: 0.002
+  stat_lr: 0.025
+joint:
+  epochs: 3              # validation ranks epochs 1..E, never epoch zero
+  lr: 0.00003
+  stat_lr: 0.0003
+  kernel_lr: 0.0002
+  ppt_loss_weight: 0.2
+  stride: 1              # Train only

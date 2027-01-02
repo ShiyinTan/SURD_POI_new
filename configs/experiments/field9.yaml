@@ -1,0 +1,5 @@
+# Optional complement of the six Kernel cities for local PPT-17 training and scoring.
+# The original Field still learns from all fifteen training splits.
+run:
+  name: field15-eval9
+  cities: [bandung, tokyo, melbourne, sydney, tangerang, jakarta, moscow, new-york, sao-paulo]

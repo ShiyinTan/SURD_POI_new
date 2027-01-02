@@ -9,11 +9,13 @@ import tempfile
 from pathlib import Path
 
 
-def build():
+def build(name="global_stream"):
     """Build the pybind11 index locally. Avoid shipping a platform-specific binary."""
+    if name not in ("global_stream", "kernel_field"):
+        raise ValueError("Unknown native component")
     folder = Path(__file__).resolve().parent
-    source = folder / "global_stream.cpp"
-    module = folder / ("_global_stream" + sysconfig.get_config_var("EXT_SUFFIX"))
+    source = folder / (name + ".cpp")
+    module = folder / ("_" + name + sysconfig.get_config_var("EXT_SUFFIX"))
     if module.exists() and module.stat().st_mtime_ns >= source.stat().st_mtime_ns:
         return
     import shutil

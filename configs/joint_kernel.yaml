@@ -1,0 +1,17 @@
+# Initialize from kernel_experiment.py's positive-alpha kernel.pt.
+# Each city gets an independent pair of weights. Labels from Train only.
+seed: 0
+epochs: 1
+batch_size: 128
+lr: 0.00003
+stat_lr: 0.0003
+kernel_lr: 0.0002
+ppt_loss_weight: 0.2
+# Train on every k-th target in chronological order. Validation and test are exhaustive.
+stride:
+  beijing: 1
+  shanghai: 1
+  palembang: 1
+  kuwait-city: 8
+  istanbul: 20
+  petaling-jaya: 16

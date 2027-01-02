@@ -1,0 +1,23 @@
+# Historical class statistics refresh every 42 days. Personal observations update online.
+protocol: past
+days: 42
+seed: 0
+lr: 0.003
+epochs: 12
+decay_at: [6, 10]
+validate_at: [2, 5, 9, 12]
+stride:
+  palembang: 1
+  shanghai: 1
+  beijing: 1
+  istanbul: 6
+  kuwait-city: 5
+  petaling-jaya: 7
+# Every city must fuse a trained PPT-17. Validation selects alpha. Beta is 1.
+ppt_grid:
+  palembang: [0.1, 0.2, 0.35, 0.5, 1.0]
+  shanghai: [0.1, 0.2, 0.35, 0.5, 1.0]
+  beijing: [0.1, 0.2, 0.35, 0.5, 1.0]
+  istanbul: [0.1, 0.2, 0.35, 0.5, 1.0]
+  kuwait-city: [0.1, 0.2, 0.35, 0.5, 1.0]
+  petaling-jaya: [0.1, 0.2, 0.35, 0.5, 1.0]

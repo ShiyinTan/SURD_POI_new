@@ -20,7 +20,7 @@ def restored(state, data):
 
 
 @torch.inference_mode()
-def backbone(city, cfg, ck, phase):
+def backbone(city, cfg, ck, phase, *, score_file=None):
 
     state = ck["models"]["dynamic"]
     data = stage(city, cfg, state["profile"], phase)
@@ -28,11 +28,21 @@ def backbone(city, cfg, ck, phase):
         raise ValueError("data mismatch")
     data.prepare_sparse()
     model = restored(state, data)
-    scores = torch.empty((len(data.rows), len(data.output_ids)))
+    shape = (len(data.rows), len(data.output_ids))
+    if score_file is None:
+        scores = torch.empty(shape)
+    else:
+        # Large cities can require several GiB. Keep the full vocabulary on disk.
+        scores = torch.from_numpy(np.memmap(score_file, dtype=np.float32, mode="w+", shape=shape))
+    seen = np.zeros(len(data.rows), dtype=np.int8)
     for local, ix, b, sid, width in data.batches(data.rows, cfg["eval_batch_size"]):
-        scores[local] = model(b, data, ix, sid, width).cpu()
-    if not scores.isfinite().all():
-        raise ValueError("nonfinite logits")
+        pred = model(b, data, ix, sid, width).cpu()
+        if not pred.isfinite().all():
+            raise ValueError("nonfinite logits")
+        scores[local] = pred
+        np.add.at(seen, local, 1)
+    if not (seen == 1).all():
+        raise ValueError("Incomplete or repeated PPT-17 scores")
     return data, scores
 
 

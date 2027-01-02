@@ -8,7 +8,18 @@ Predict a user's next check-in from place, category, time and location sequences
 
 ![SURD-POI scoring architecture](docs/architecture.svg)
 
-## Quick start
+## Unified PPT-17 + Kernel + Joint
+
+Use the [15-city guide (中文)](docs/unified_zh.md) and [unified configuration](configs/unified.yaml) for a single training policy across cities. After environment setup, run
+
+```bash
+python main.py unified --plan
+CUDA_VISIBLE_DEVICES=0 python main.py unified --device cuda:0
+```
+
+Every city uses Dynamic PPT-17, the same pretrained Kernel initialization and mandatory joint fine-tuning. Validation selects a positive PPT coefficient and a joint epoch. The default uses historical Kernel snapshots. `--protocol offline` selects a complete Train index for the entire run. Check the `all15` rows in `results/summary.md` and `results/summary.csv`. Existing Field and six-city commands remain available for comparison.
+
+## Original Field quick start
 
 Use Python 3.12 on Linux with Python development headers and a C++17 compiler. The Git checkout includes 24 Parquet files for the original eight cities. The downloader uses `curl` to fetch the other seven cities at fixed revisions. Every file is verified before training.
 
@@ -31,7 +42,7 @@ python main.py import-run runs/field15-eval-20261228-0038 --name field15
 python main.py summary --out results
 ```
 
-`results/summary.md` and `results/summary.csv` list every completed configuration alongside 11 supervised [paper baselines](surdpoi/reference/baselines.csv) from Massive-STEPS Tables 10 and 11. Scores are percentages. Differences from STHGCN use percentage points. Full group macros require one run, one branch and one shared Field. Test scores never select runs. Importing existing predictions verifies and copies lightweight results without changing the source. Repeating an import with the same source path, name and predictions reuses the entry.
+`results/summary.md` and `results/summary.csv` list every completed configuration alongside 11 supervised [paper baselines](surdpoi/reference/baselines.csv) from Massive-STEPS Tables 10 and 11. Scores are percentages. Differences from STHGCN use percentage points. Full group macros require one run and one branch. For unified runs the shared identity is the initial Kernel checkpoint, while each city has its own final Kernel. Test scores never select runs. Importing existing predictions verifies and copies lightweight results without changing the source. Repeating an import with the same source path, name and predictions reuses the entry.
 
 | Location under the results root | Contents |
 |---|---|
@@ -49,6 +60,14 @@ python main.py resume results/_shared/ID
 python main.py eval results/_shared/ID --cities beijing tokyo
 python main.py report results/_shared/ID
 ```
+
+## Optional six-city Kernel Field
+
+[Run settings and protocol limits (中文)](docs/kernel_zh.md). The separate `kernel_experiment.py` entry point requires a trained PPT-17 and a positive fusion weight for every city. It uses the original `mix()` with β fixed at 1 and supports a past-only feature index and an offline Train index. Train timestamps can postdate queries in the offline setting. Keep the two protocols separate when reporting results. The original fifteen-city training command is unchanged.
+
+### Joint fine-tuning
+
+[Joint training and audit guide (中文)](docs/joint_zh.md). Run `joint_kernel.py` on an existing positive-alpha `kernel.pt`. One fused full-vocabulary loss updates the city PPT-17 and a private copy of the pretrained Kernel MLP. The checkpoint fixes the feature protocol, alpha and beta. An optional [nine-city selection](configs/experiments/field9.yaml) keeps the original fifteen-city Field training cohort. These experiments have independent run IDs. There is no automatic switch based on city or test performance.
 
 ## Reuse an existing run
 
