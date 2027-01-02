@@ -37,7 +37,7 @@ def closed_trips(trip, times, past, cutoff):
 
 
 def batches(
-    city, phase, raw, cache, *, folds=5, step=1, days=0, joint=False, incremental=None
+    city, phase, raw, cache, *, folds=5, step=1, days=0, joint=False, incremental=None, support=None
 ):
     """Produce compressed training batches or exact dense-ranking inputs.
 
@@ -122,7 +122,14 @@ def batches(
                     yield sub, state
 
     for sub, (net, mass, total) in stream():
-        ids, counts, x = net.predict(q[sub] - 1)
+        if support is None:
+            ids, counts, x = net.predict(q[sub] - 1)
+        else:
+            if not days or (not phase and not joint):
+                raise ValueError("Expanded features require past scoring batches")
+            (ids, counts, x), original = net.expanded(q[sub] - 1, support[sub])
+            starts = counts.cumsum() - counts
+            added = np.arange(len(ids)) >= np.repeat(starts + original, counts)
         ok = allowed[ids]
         row = np.repeat(np.arange(len(sub)), counts)[ok]
         ids = ids[ok]
@@ -144,7 +151,8 @@ def batches(
                 map(torch.from_numpy, (features, row, logs, ids == y[row], np.log(mass[y]), bg))
             )
         else:
-            yield (sub, features, row, ids, mass, vocab, y, q[sub])
+            block = (sub, features, row, ids, mass, vocab, y, q[sub])
+            yield block if support is None else (*block, added[ok])
 
 
 def join(parts):
