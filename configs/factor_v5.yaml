@@ -1,0 +1,11 @@
+# All cities use one shared correction and the same positive-alpha Joint model.
+rank: 192
+iterations: 2
+support: 12
+train_stride: 4
+epochs: 10
+lr: 0.005
+trees: 180
+# Zero reproduces V2 and is excluded from model selection.
+strengths: [0.0, 0.6, 0.8, 0.9, 0.95, 0.98]
+alpha_scales: [1.0, 0.5, 2.0, 3.0]

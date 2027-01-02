@@ -24,6 +24,8 @@ def snapshot(out):
         ROOT / "audit_joint.py",
         *sorted((ROOT / "configs").rglob("*.yaml")),
         ROOT / "requirements-ppt17.txt",
+        ROOT / "requirements-top1.txt",
+        ROOT / "tools" / "tune_unified15_v5.sh",
         ROOT / "setup.sh",
     ]
     package = ROOT / "surdpoi"

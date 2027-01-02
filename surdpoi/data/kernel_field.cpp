@@ -280,6 +280,12 @@ class Kernel {
         return x;
     }
     py::tuple predict(Array<I> last) const {
+        return predict_plus(last, Array<I>({last.size(), py::ssize_t(0)}), false);
+    }
+    py::tuple predict_plus(Array<I> last, Array<I> extra, bool expanded=true) const {
+        auto extra_id = extra.unchecked<2>();
+        if (extra_id.shape(0) != last.size()) throw invalid_argument("Bad support rows");
+        vector<int> original;
         auto ix = last.unchecked<1>();
         vector<int> ids, groups, pos(item.size(), -1);
         vector<Feature> all;
@@ -334,6 +340,12 @@ class Kernel {
                                 if (distance(item[h].xyz, a.loc) < .055)
                                     activate(h);
                         }
+            }
+            original.push_back(ids.size() - base);
+            for (int h = 0; h < extra_id.shape(1); ++h) {
+                I id = extra_id(r, h);
+                if (id < 0 || id >= n) throw invalid_argument("Invalid support ID");
+                activate(int(id));
             }
             groups.push_back(ids.size() - base);
             all.resize(ids.size());
@@ -572,10 +584,13 @@ class Kernel {
                 pos[dst] = -1;
             }
         }
-        return py::make_tuple(py::array_t<int>(ids.size(), ids.data()),
+        auto output = py::make_tuple(py::array_t<int>(ids.size(), ids.data()),
                               py::array_t<int>(groups.size(), groups.data()),
                               py::array_t<float>({int(all.size()), int(Feature{}.size())},
                                                  all.empty() ? nullptr : all.front().data()));
+        if (expanded)
+            return py::make_tuple(output, py::array_t<int>(original.size(), original.data()));
+        return output;
     }
 };
 PYBIND11_MODULE(_kernel_field, m) {
@@ -583,5 +598,8 @@ PYBIND11_MODULE(_kernel_field, m) {
         .def(py::init<Array<I>, Array<double>, Array<I>, Array<I>, int>())
         .def("advance", &Kernel::advance)
         .def("mass", &Kernel::mass)
-        .def("predict", &Kernel::predict);
+        .def("predict", &Kernel::predict)
+        .def("expanded", [](const Kernel &k, Array<I> last, Array<I> extra) {
+            return k.predict_plus(last, extra);
+        });
 }
