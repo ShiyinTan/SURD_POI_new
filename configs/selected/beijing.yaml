@@ -1,0 +1,39 @@
+city: beijing
+source: v2
+run: results/unified15_tuned_v2/_shared/20270102-154453-3ed77d37
+selected_model: joint
+protocol: past
+profile_name: base
+days: 42
+epoch: 1
+train_alpha: 0.35
+alpha: 0.35
+beta: 1.0
+batch_size: 128
+lambda_surd: 0.1
+joint:
+  epochs: 3
+  lr: 3.0e-05
+  stat_lr: 0.0003
+  kernel_lr: 0.0002
+  ppt_loss_weight: 0.2
+ppt:
+  epochs: 2
+  lr: 0.002
+  stat_lr: 0.025
+kernel:
+  epochs: 12
+  lr: 0.003
+  decay_at:
+  - 6
+  - 10
+  stride: 1
+strength: 0.0
+model: v2_control
+rank: 192
+iterations: 2
+support: 12
+train_stride: 4
+correction_epochs: 10
+correction_lr: 0.005
+trees: 180

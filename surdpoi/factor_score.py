@@ -72,8 +72,8 @@ def rank(city, bundle, net, weights, raw, cache, device, phase, settings, cfg):
         raise ValueError("Expected a past Joint checkpoint")
     if not settings or len(set(settings)) != len(settings):
         raise ValueError("Invalid evaluation settings")
-    if phase not in (1, 2) or (phase == 2 and len(settings) != 2):
-        raise ValueError("Test accepts only the control and one frozen selection")
+    if phase not in (1, 2) or (phase == 2 and len(settings) not in (1, 2)):
+        raise ValueError("Test accepts the control, one frozen selection, or both")
     for alpha, w in settings:
         require_alpha(alpha)
         if not np.isfinite(w) or not 0 <= w < 1:

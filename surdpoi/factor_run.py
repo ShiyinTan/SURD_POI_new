@@ -24,6 +24,7 @@ from .factor_fit import train
 from .top_one import local_fit, profiles
 from .factor_kernel import Correction, factors, inputs
 from .factor_score import choose, grid, rank, validation
+from .selected_config import load_cohort, v5_config
 from .io import atomic, dump, load, log, save, write
 from .kernel import checked_metrics
 from .provenance import snapshot
@@ -372,6 +373,75 @@ def summaries(rows, run, src):
     }
 
 
+def score_selected(args, src, raw, device):
+    cohort = args.cities or list(SOURCES)
+    specs = load_cohort(cohort)
+    out = args.out.resolve()
+    if args.out == ROOT / "results/unified15_factor_v5":
+        out = ROOT / "results/selected_config_default"
+    if out.is_relative_to(src.parent.parent):
+        raise ValueError("Use a separate output root")
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for city, spec in specs.items():
+        bundle = load(src / city / "joint.pt")
+        if float(bundle["config"]["beta"]) != float(spec["beta"]):
+            raise ValueError(f"{city}: selected beta does not match the V2 checkpoint")
+        if spec["strength"] == 0 and float(bundle["config"]["alpha"]) != float(spec["alpha"]):
+            raise ValueError(f"{city}: selected alpha does not match the V2 checkpoint")
+        if spec["strength"] > 0:
+            run = ROOT / spec["run"]
+        else:
+            run = ROOT / "results/unified15_factor_v5/_shared/20270102-214450-e85c5bcc"
+        state = load(run / "correction.pt")
+        net = Correction().to(device)
+        net.load_state_dict(state["state"])
+        weights = load(run / city / "factors.pt")
+        weights["tree"] = load(run / city / "ranker.pt")["tree"]
+        scored = rank(
+            city,
+            bundle,
+            net,
+            weights,
+            raw,
+            run / "cache",
+            device,
+            2,
+            [(float(spec["alpha"]), float(spec["strength"]))],
+            v5_config(spec),
+        )[0]
+        reference = (
+            ROOT / spec["run"] / city / "predictions.npz"
+            if spec["strength"] > 0
+            else src / city / "predictions.npz"
+        )
+        with np.load(reference) as saved:
+            matched = all(np.array_equal(scored[k], saved[k]) for k in ("top", "y", "query_index"))
+        dest = out / f"{city}.npz"
+        with atomic(dest) as tmp, tmp.open("wb") as file:
+            np.savez_compressed(file, **scored)
+        row = dict(
+            city=city,
+            source=spec["source"],
+            alpha=spec["alpha"],
+            beta=spec["beta"],
+            strength=spec["strength"],
+            matched=matched,
+            reference=str(reference),
+            config=spec["path"],
+        )
+        rows.append(row)
+        print(
+            f"{city} | loaded {spec['path']} | alpha {spec['alpha']} | strength {spec['strength']} | {'MATCH' if matched else 'MISMATCH'}",
+            flush=True,
+        )
+        if not matched:
+            raise ValueError(f"{city}: loaded settings do not match the saved predictions")
+    write(out / "verify.txt", "\n".join(f"{r['city']} {r['matched']} {r['reference']}" for r in rows) + "\n")
+    print(f"PASS | {out}", flush=True)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("v2", type=Path)
@@ -390,6 +460,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--resume", type=Path)
     group.add_argument("--audit", type=Path)
+    parser.add_argument("--train", action="store_true")
     args = parser.parse_args()
     if (
         not args.audit
@@ -403,8 +474,12 @@ def main():
     device = "cpu" if args.audit else resolve_device(args.device)
     torch.set_num_threads(3)
     src = args.v2.resolve()
-    cfg = config(args.config)
     raw = args.raw.resolve()
+    if not args.train and not args.resume and not args.audit:
+        source_v2(src)
+        score_selected(args, src, raw, device)
+        return
+    cfg = config(args.config)
     shared = source_v2(src)
     if args.resume or args.audit:
         if args.cities:

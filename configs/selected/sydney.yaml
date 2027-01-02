@@ -1,0 +1,39 @@
+city: sydney
+source: v2
+run: results/unified15_tuned_v2/_shared/20270102-154453-3ed77d37
+selected_model: joint
+protocol: past
+profile_name: compact
+days: 42
+epoch: 1
+train_alpha: 0.7
+alpha: 1.0
+beta: 1.0
+batch_size: 64
+lambda_surd: 0.2
+joint:
+  epochs: 2
+  lr: 1.0e-05
+  stat_lr: 0.0001
+  kernel_lr: 5.0e-05
+  ppt_loss_weight: 0.1
+ppt:
+  epochs: 2
+  lr: 0.0008
+  stat_lr: 0.01
+kernel:
+  epochs: 12
+  lr: 0.003
+  decay_at:
+  - 6
+  - 10
+  stride: 1
+strength: 0.0
+model: v2_control
+rank: 192
+iterations: 2
+support: 12
+train_stride: 4
+correction_epochs: 10
+correction_lr: 0.005
+trees: 180
