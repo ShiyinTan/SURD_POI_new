@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One foreground process. There is intentionally no multi-GPU dispatcher.
+# Default run loads configs/selected/<city>.yaml and scores that frozen setting.
+# Pass --train to start a new V5 search. There is intentionally no multi-GPU dispatcher.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ ! "${CUDA_VISIBLE_DEVICES:-}" =~ ^[0-9]+$ ]]; then
